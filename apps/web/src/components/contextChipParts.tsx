@@ -155,15 +155,26 @@ function AttachmentReferenceLabel(props: { name: string; suffix?: string | null 
   );
 }
 
+function imageTint(seed: string): number {
+  let hash = 0;
+  for (let index = 0; index < seed.length; index++) {
+    hash = (hash * 31 + seed.charCodeAt(index)) >>> 0;
+  }
+  return hash % 8;
+}
+
 export function ImageChipButton({
   name,
   size,
   suffix,
   disabled,
+  tintSeed,
   ...props
 }: Omit<ComponentProps<typeof ContextChip>, "kind" | "render"> & {
   name: string;
   size: string;
+  /** Anything stable about this image: it picks the chip's own colour, so two pastes never look alike. */
+  tintSeed?: string | undefined;
   suffix?: string | null | undefined;
   disabled?: boolean | undefined;
 }) {
@@ -176,6 +187,7 @@ export function ImageChipButton({
           ? gt`Image attachment, ${{ name }}, ${{ size }}, ${{ status: suffix }}`
           : gt`Image attachment, ${{ name }}, ${{ size }}`
       }
+      data-image-tint={tintSeed === undefined ? undefined : imageTint(tintSeed)}
       {...props}
     >
       <ImageIcon />

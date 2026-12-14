@@ -4,6 +4,7 @@ import { memo, type Dispatch, type SetStateAction, useLayoutEffect, useRef, useS
 import { msg, T, useMessages } from "gt-react";
 import { PinIcon, PlusIcon } from "lucide-react";
 import { LimitRing } from "../../workshop/PickerLimits";
+import { PickerCorner } from "../../workshop/PickerAccount";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { cn } from "~/lib/utils";
@@ -110,7 +111,7 @@ const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
           accentColor={props.entry.accentColor}
           acpRegistryAgentId={props.entry.acpRegistryAgentId}
           acpRegistryIconUrl={props.entry.acpRegistryIconUrl}
-          showBadge={showInstanceBadge}
+          showBadge={false}
           className="size-6 z-30"
           iconClassName="size-5"
           indicatorBackground={
@@ -123,6 +124,7 @@ const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
           {...(props.entry.accentColor ? { badgeClassName: "h-3 min-w-3 px-0.5 text-5xs" } : {})}
         />
       </LimitRing>
+      <PickerCorner instanceId={props.entry.instanceId} />
     </Toolbar.Button>
   );
 

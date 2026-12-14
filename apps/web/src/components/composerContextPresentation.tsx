@@ -266,6 +266,7 @@ function ImageContextChip(props: {
       render={
         <ImageChipButton
           name={props.record.name}
+          tintSeed={props.record.id}
           size={formatAttachmentSize(props.record.sizeBytes, messages, locale)}
           suffix={suffix}
           onClick={() => actions.expandImage(props.record.id)}

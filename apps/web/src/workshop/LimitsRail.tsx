@@ -3,7 +3,7 @@ import { useState } from "react";
 import { AccountGlyph } from "./AccountGlyph";
 import { AccountsPanel } from "./AccountsPanel";
 import { suggestMerges, useAccounts } from "./accounts";
-import { summarizeWindows, untilReset } from "./limits";
+import { limitColor, summarizeWindows, untilReset } from "./limits";
 import { useWorkshop } from "./store";
 import { useNow } from "./useHour";
 
@@ -14,20 +14,16 @@ function health(left: number): string {
   return "#5fd37a";
 }
 
-function Meter({ label, left }: { label: string; left: number | null }) {
-  const color = left === null ? "#8d8272" : health(left);
+function Num({ label, left }: { label: string; left: number | null }) {
   return (
-    <div className="ws-meter" style={{ "--m": color } as React.CSSProperties}>
-      <div className="ws-meter-top">
-        <span>{label}</span>
-        <b>{left === null ? "—" : `${left}%`}</b>
-      </div>
-      <div className="ws-meter-bar">
-        <i style={{ width: `${left ?? 0}%` }} />
-      </div>
-    </div>
+    <span style={{ "--m": left === null ? "#8d8272" : health(left) } as React.CSSProperties}>
+      {label}
+      <b>{left === null ? "—" : `${left}%`}</b>
+    </span>
   );
 }
+
+const LEDS = 18;
 
 /** Every account's room, always on screen. */
 export function LimitsRail() {
@@ -55,23 +51,44 @@ export function LimitsRail() {
       {accounts.map((account) => {
         const { session, sessionLeft, weekLeft } = summarizeWindows(account.shown.limits.windows);
         const reset = untilReset(session?.resetsAt, now);
+        const shown = sessionLeft ?? weekLeft;
+        const lit = Math.ceil(((shown ?? 0) / 100) * LEDS);
         return (
           <div
             key={account.key}
             className="ws-limit"
-            style={{ "--c": account.color } as React.CSSProperties}
+            style={{ "--c": limitColor(account.color, shown) } as React.CSSProperties}
           >
             <div className="ws-limit-head">
               <span>
-                <AccountGlyph icon={account.icon} className="ws-limit-glyph size-3.5" />
+                <AccountGlyph icon={account.icon} className="ws-limit-glyph size-3" />
                 {account.name}
               </span>
-              {reset ? <small>resets in {reset}</small> : null}
+              {reset ? (
+                <small data-short={reset.replace(" ", "")}>resets in {reset}</small>
+              ) : null}
             </div>
-            <div className="ws-meters">
-              <Meter label="5 hr" left={sessionLeft} />
-              <Meter label="Week" left={weekLeft} />
+            <div className="ws-leds">
+              {Array.from({ length: LEDS }, (_, index) => (
+                <i key={index} data-on={index < lit ? "" : undefined} />
+              ))}
             </div>
+            {shown === null ? (
+              <div className="ws-limit-none">No limit data yet</div>
+            ) : (
+              <div className="ws-nums">
+                <Num label="5 hr" left={sessionLeft} />
+                <Num label="Week" left={weekLeft} />
+              </div>
+            )}
+            {weekLeft === null ? null : (
+              <div
+                className="ws-week"
+                style={{ "--c": limitColor(account.color, weekLeft) } as React.CSSProperties}
+              >
+                <i style={{ width: `${weekLeft}%` }} />
+              </div>
+            )}
           </div>
         );
       })}

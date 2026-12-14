@@ -47,8 +47,8 @@
 :root[data-ws] {
   --ws-panel: 66%;
   --ws-blur: 8px;
-  --ws-main-panel: 40%;
-  --ws-main-blur: 2px;
+  --ws-main-panel: 60%;
+  --ws-main-blur: 10px;
 }
 /* By day the theme's own white would sit on the painting like fog: use warm paper instead. */
 :root[data-ws]:not(.dark) {
@@ -1340,65 +1340,253 @@ body.ws-resizing {
   }
 }
 
-/* Limits: two big, labelled numbers per account. Green is plenty, amber is low, red is nearly out. */
+/* Model button: account in its own colour, then the model. No initials badge. */
+.ws-pick-account {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  max-width: 7.5rem;
+  overflow: hidden;
+  padding: 1px 7px 1px 5px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ws-account, var(--muted-foreground));
+  background: color-mix(in srgb, var(--ws-account, var(--muted-foreground)) 18%, transparent);
+}
+.ws-pick-corner {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  color: #1a130d;
+  background: var(--ws-account);
+  box-shadow: 0 0 0 1.5px var(--background);
+}
+
+/* The conversation is one floating glass card, like the composer and the sidebar. */
+:root[data-ws] .ws-main > [data-slot="sidebar-inset"] {
+  margin: 0 8px 6px 4px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 #ffffff12,
+    0 10px 30px #0004;
+}
+:root[data-ws] .ws-main > [data-slot="sidebar-inset"] .text-muted-foreground\/50,
+:root[data-ws] .ws-main > [data-slot="sidebar-inset"] .text-muted-foreground\/60 {
+  color: color-mix(in srgb, var(--foreground) 58%, transparent);
+}
+:root[data-ws].dark .ws-main > [data-slot="sidebar-inset"] {
+  --ws-chat-panel: 64%;
+  background: color-mix(in srgb, var(--ws-bg, #17110d) var(--ws-chat-panel), transparent);
+  backdrop-filter: blur(12px) saturate(1.1);
+}
+:root[data-ws-panels="clear"].dark .ws-main > [data-slot="sidebar-inset"] {
+  --ws-chat-panel: 38%;
+  backdrop-filter: blur(4px);
+}
+:root[data-ws-panels="solid"].dark .ws-main > [data-slot="sidebar-inset"] {
+  --ws-chat-panel: 97%;
+  backdrop-filter: none;
+}
+
+/* Each pasted image gets its own colour so "image.png" twice is still two things. */
+[data-slot="context-chip"][data-image-tint] {
+  color: var(--tint);
+  background: color-mix(in srgb, var(--tint) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 45%, transparent);
+  --context-chip-accent: var(--tint);
+}
+[data-image-tint="0"] { --tint: #ff8a5c; }
+[data-image-tint="1"] { --tint: #5fd3c8; }
+[data-image-tint="2"] { --tint: #c29bff; }
+[data-image-tint="3"] { --tint: #ffd25c; }
+[data-image-tint="4"] { --tint: #6fb4ff; }
+[data-image-tint="5"] { --tint: #ff7fb0; }
+[data-image-tint="6"] { --tint: #8fe07a; }
+[data-image-tint="7"] { --tint: #ffa94d; }
+
+/* "Working" speaks in the theme's own colour rather than a stock blue. */
+:root[data-ws] .text-info-foreground {
+  color: var(--primary);
+}
+
+/* ===== Motion: nothing appears or changes without a short, soft move ===== */
+@keyframes ws-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes ws-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Panels in the bottom region rise in as their tab is chosen. */
+  .ws-bottom > *,
+  .ws-dock,
+  .ws-git {
+    animation: ws-rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .ws-slot {
+    animation: ws-rise 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) 0.04s both;
+  }
+  .ws-bar-tab,
+  .ws-bar-tab svg {
+    transition:
+      color 0.18s,
+      background-color 0.18s,
+      transform 0.18s;
+  }
+  .ws-bar-tab:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+  .ws-bar-tab[data-on] {
+    animation: ws-fade 0.2s;
+  }
+  /* Cards lift a touch under the pointer. */
+  :root[data-ws] .ws-row,
+  .ws-limit,
+  .ws-tabs-top button,
+  .ws-tools-top button {
+    transition:
+      transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 0.16s,
+      box-shadow 0.16s,
+      border-color 0.16s;
+  }
+  .ws-limit:hover {
+    transform: translateY(-1px);
+    background: #ffffff14;
+  }
+  .ws-tabs-top button:active,
+  .ws-tools-top button:active {
+    transform: scale(0.94);
+  }
+  /* Dialogs and menus ease in. */
+  [data-slot="dialog-popup"],
+  [data-slot="popover-popup"],
+  [data-slot="menu-popup"],
+  [data-slot="select-popup"] {
+    transition:
+      opacity 0.18s,
+      transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  [data-slot="dialog-popup"][data-starting-style],
+  [data-slot="popover-popup"][data-starting-style],
+  [data-slot="menu-popup"][data-starting-style],
+  [data-slot="select-popup"][data-starting-style] {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  [data-slot="dialog-popup"][data-ending-style],
+  [data-slot="popover-popup"][data-ending-style],
+  [data-slot="menu-popup"][data-ending-style],
+  [data-slot="select-popup"][data-ending-style] {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  /* The main card and the sidebar glide when they resize. */
+  :root[data-ws] .ws-main > [data-slot="sidebar-inset"] {
+    transition: margin 0.25s, background-color 0.3s;
+  }
+  .ws-leds i,
+  .ws-meter-bar i {
+    transition:
+      width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 0.3s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ws] *,
+  :root[data-ws] *::before,
+  :root[data-ws] *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* Limits keep their LED-tape look; the numbers get big, labelled and colour-coded. */
 .ws-limits {
-  padding: 8px;
+  container-type: inline-size;
 }
-.ws-limit {
-  padding: 7px 8px 8px;
-  border-radius: 10px;
-  background: #ffffff0d;
-  border-left: 3px solid var(--c);
-}
-.ws-limit + .ws-limit {
-  margin-top: 6px;
+.ws-leds i {
+  height: 9px;
 }
 .ws-limit-head {
-  align-items: center;
-  font-size: 12px;
+  align-items: baseline;
 }
 .ws-limit-head small {
   font: 600 10.5px ui-sans-serif, system-ui, sans-serif;
   color: #c9bba4;
 }
-.ws-meters {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 5px;
-}
-.ws-meter-top {
+.ws-nums {
   display: flex;
-  align-items: baseline;
   justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+.ws-nums > span {
+  display: inline-flex;
+  align-items: baseline;
   gap: 4px;
-}
-.ws-meter-top span {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  min-width: 0;
+  white-space: nowrap;
   color: #cdbfa8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
-.ws-meter-top b {
-  font-size: 19px;
-  line-height: 1.05;
+.ws-nums b {
+  font-size: 17px;
+  line-height: 1;
   font-weight: 800;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   color: var(--m);
 }
-.ws-meter-bar {
-  height: 6px;
+.ws-week {
+  height: 4px;
   margin-top: 3px;
+  border-radius: 2px;
   overflow: hidden;
-  border-radius: 3px;
-  background: #ffffff1f;
 }
-.ws-meter-bar i {
-  display: block;
-  height: 100%;
-  border-radius: 3px;
-  background: var(--m);
-  box-shadow: 0 0 6px var(--m);
+.ws-week i {
+  border-radius: 2px;
   transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ws-limit-none {
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: #a99c88;
+}
+@container (max-width: 190px) {
+  .ws-nums b {
+    font-size: 15px;
+  }
+  .ws-nums > span {
+    font-size: 9px;
+    gap: 3px;
+  }
+  .ws-limit-head small {
+    font-size: 0;
+  }
+  .ws-limit-head small::before {
+    content: "↻" attr(data-short);
+    font-size: 10px;
+  }
 }
