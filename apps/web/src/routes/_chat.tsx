@@ -1,3 +1,4 @@
+import { BottomBar } from "../workshop/BottomBar";
 import { AccountSync } from "../workshop/accounts";
 import { GitPanel } from "../workshop/git/GitPanel";
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
@@ -18,7 +19,6 @@ function ChatRouteLayout() {
     <div className="ws-main">
       <GitPanel />
       <AccountSync />
-      <div id="ws-dock-main" />
       {shownTarget?.kind === "server" && !modalOpen ? (
         <ThreadLinkPrompt threadRef={shownTarget.threadRef} />
       ) : null}
@@ -30,6 +30,7 @@ function ChatRouteLayout() {
         <Outlet />
       )}
       {modalOpen ? <Outlet /> : null}
+      <BottomBar />
       <GlobalVoiceInputIndicator hidden={modalOpen} />
     </div>
   );

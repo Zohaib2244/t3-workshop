@@ -75,7 +75,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
   return (
     <li
       data-testid="sidebar-project-folder"
-      className="group/project-folder relative mt-2 list-none first:mt-0"
+      className="ws-gh group/project-folder relative mt-2 list-none first:mt-0"
     >
       <button
         type="button"

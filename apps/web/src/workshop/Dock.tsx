@@ -1,17 +1,11 @@
-import { ArrowUpDownIcon, XIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 
 import { Button } from "../components/ui/button";
-import { useWorkshop, type DockSize } from "./store";
+import { useWorkshop } from "./store";
 
 /** Where the slot goes. Each place pushes the app aside; it never floats over anything. */
-export const DOCK_HOSTS: Record<DockSize, string> = {
-  S: "ws-dock-side",
-  M: "ws-dock-main",
-  L: "ws-dock-wide",
-};
-
 function useHost(id: string): HTMLElement | null {
   const [host, setHost] = useState<HTMLElement | null>(null);
   useEffect(() => {
@@ -26,42 +20,21 @@ function useHost(id: string): HTMLElement | null {
 }
 
 export function Dock() {
-  const { dockOpen, dockSize, dockTop, set } = useWorkshop();
-  const host = useHost(DOCK_HOSTS[dockSize]);
+  const { dockOpen, set } = useWorkshop();
+  const host = useHost("ws-bottom");
   if (!dockOpen || !host) return null;
   return createPortal(
-    <div className="ws-dock" data-top={dockTop || dockSize === "S" ? "" : undefined}>
+    <div className="ws-dock">
       <div className="ws-slot" />
-      <div className="mt-1.5 flex items-center justify-end gap-1">
-        {(["S", "M", "L"] as const).map((size) => (
-          <Button
-            key={size}
-            size="xs"
-            variant={dockSize === size ? "default" : "outline"}
-            onClick={() => set({ dockSize: size })}
-          >
-            {size}
-          </Button>
-        ))}
-        {dockSize === "S" ? null : (
-          <Button
-            size="icon-xs"
-            variant="outline"
-            aria-label="Move to top or bottom"
-            onClick={() => set({ dockTop: !dockTop })}
-          >
-            <ArrowUpDownIcon />
-          </Button>
-        )}
-        <Button
-          size="icon-xs"
-          variant="outline"
-          aria-label="Close video slot"
-          onClick={() => set({ dockOpen: false })}
-        >
-          <XIcon />
-        </Button>
-      </div>
+      <Button
+        size="icon-xs"
+        variant="outline"
+        className="ws-dock-close"
+        aria-label="Close video slot"
+        onClick={() => set({ dockOpen: false })}
+      >
+        <XIcon />
+      </Button>
     </div>,
     host,
   );

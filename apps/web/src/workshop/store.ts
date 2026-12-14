@@ -52,6 +52,9 @@ interface WorkshopState {
   gitTarget: string | null;
   gitTree: boolean;
   gitMeta: boolean;
+  /** Height of the bottom panel in px, and whether it is stretched to nearly the whole column. */
+  bottomH: number;
+  bottomMax: boolean;
   /** Machines whose threads are shown; empty shows all. */
   machineFilter: string[];
   /** Per account key (see accounts.ts). */
@@ -81,6 +84,8 @@ export const useWorkshop = create<WorkshopState>()(
       gitTarget: null,
       gitTree: true,
       gitMeta: true,
+      bottomH: 420,
+      bottomMax: false,
       machineFilter: [],
       looks: {},
       merges: {},

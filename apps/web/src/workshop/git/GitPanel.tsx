@@ -100,100 +100,48 @@ function useTargets(): { targets: Target[]; current: Target | null; follow: bool
   }, [projects, shells, environments, pinned, thread]);
 }
 
-/** The panel's rectangle: the main column of the window, so the sidebar stays usable. */
-function useMainRect() {
-  const [rect, setRect] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
-  useEffect(() => {
-    let observed: Element | null = null;
-    const resize = new ResizeObserver(() => measure());
-    function measure() {
-      const main = document.querySelector(".ws-main");
-      const app = document.querySelector(".ws-app");
-      if (!main || !app) return setRect(null);
-      if (main !== observed) {
-        if (observed) resize.unobserve(observed);
-        resize.observe(main);
-        observed = main;
-      }
-      const a = app.getBoundingClientRect();
-      const m = main.getBoundingClientRect();
-      setRect((previous) => {
-        const next = { left: m.left - a.left, top: m.top - a.top, width: m.width, height: m.height };
-        return previous &&
-          previous.left === next.left &&
-          previous.top === next.top &&
-          previous.width === next.width &&
-          previous.height === next.height
-          ? previous
-          : next;
-      });
-    }
-    measure();
-    const mutations = new MutationObserver(measure);
-    mutations.observe(document.body, { childList: true, subtree: true });
-    window.addEventListener("resize", measure);
-    return () => {
-      resize.disconnect();
-      mutations.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, []);
-  return rect;
-}
-
-const COMPACT_WIDTH = 460;
-
+/** The panel lives in the bottom region, which the bottom bar keeps in the main column. */
 export function GitPanel() {
   const open = useWorkshop((state) => state.gitOpen);
-  const wide = useWorkshop((state) => state.gitWide);
-  // Reserve the room beside the chat so a compact panel pushes it aside instead of covering it.
+  const [host, setHost] = useState<HTMLElement | null>(null);
   useEffect(() => {
-    const app = document.querySelector<HTMLElement>(".ws-app");
-    if (!app) return;
-    app.style.setProperty("--ws-git-w", open && !wide ? `${COMPACT_WIDTH}px` : "0px");
-    return () => {
-      app.style.removeProperty("--ws-git-w");
-    };
-  }, [open, wide]);
-  // The window frame is not in the page yet on the very first render, so look for it afterwards.
-  const [app, setApp] = useState<Element | null>(null);
-  useEffect(() => {
-    setApp(document.querySelector(".ws-app"));
+    const read = () => setHost(document.getElementById("ws-bottom"));
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, []);
-  if (!open || !app) return null;
-  // The panel sits over the window's main area, outside the chat column, but inside the router.
-  return createPortal(<GitPanelOpen />, app);
+  if (!open || !host) return null;
+  return createPortal(<GitPanelOpen />, host);
 }
 
 function GitPanelOpen() {
-  const wide = useWorkshop((state) => state.gitWide);
   const set = useWorkshop((state) => state.set);
-  const rect = useMainRect();
   const { targets, current, follow } = useTargets();
   const repo = useGitRepo(current);
   const [tab, setTab] = useState<"changes" | "graph" | "refs">("changes");
   const [selected, setSelected] = useState<string | null>(null);
   const [diff, setDiff] = useState<{ title: string; script: string } | null>(null);
+  // Three columns need room; a portrait window gets the tabbed layout instead.
+  const [box, setBox] = useState<HTMLElement | null>(null);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    if (!box) return;
+    const read = () => setWide(box.clientWidth >= 980);
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [box]);
 
   useEffect(() => {
     setSelected(null);
     setDiff(null);
   }, [current?.key]);
 
-  const style = rect
-    ? wide
-      ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
-      : {
-          left: rect.left + rect.width - COMPACT_WIDTH,
-          top: rect.top,
-          width: COMPACT_WIDTH,
-          height: rect.height,
-        }
-    : { right: 0, top: 0, bottom: 0, width: COMPACT_WIDTH };
-
   return (
     <AskHost>
-      <aside className="ws-git" data-wide={wide ? "" : undefined} style={style} aria-label="Git">
+      <aside ref={setBox} className="ws-git" data-wide={wide ? "" : undefined} aria-label="Git">
         <Header
           repo={repo}
           targets={targets}
@@ -263,7 +211,7 @@ function Header({
   follow: boolean;
   onClose: () => void;
 }) {
-  const wide = useWorkshop((state) => state.gitWide);
+  const wide = useWorkshop((state) => state.bottomMax);
   const set = useWorkshop((state) => state.set);
   const ask = useAsk();
   const state = repo.state;
@@ -356,9 +304,8 @@ function Header({
         <Button
           size="icon-xs"
           variant="ghost"
-          aria-label={wide ? "Make compact" : "Expand to full window"}
-          title={wide ? "Make compact" : "Expand to full window"}
-          onClick={() => set({ gitWide: !wide })}
+          aria-label={wide ? "Restore panel size" : "Make the panel nearly full height"}
+          onClick={() => set({ bottomMax: !wide })}
         >
           {wide ? <Minimize2Icon /> : <Maximize2Icon />}
         </Button>

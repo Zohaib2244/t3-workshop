@@ -3986,7 +3986,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             items.push(
                               <li
                                 key={`project-folder-more:${folder.group.projectKey}`}
-                                className="list-none"
+                                className="ws-gr list-none"
                               >
                                 <button
                                   type="button"

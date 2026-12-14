@@ -1,3 +1,4 @@
+import { DockBridgeSync } from "../workshop/dockBridge";
 import { m } from "../i18n/messages";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { useGT, useMessages, plural, part as gtPart } from "gt-react";
@@ -914,7 +915,9 @@ export default function ChatView(props: ChatViewProps) {
     view.addEventListener("dragend", clearWorkspaceFileDrag);
     return () => view.removeEventListener("dragend", clearWorkspaceFileDrag);
   }, [isWorkspaceFileDragActive, view]);
-  const prefersPlanSidebarSheet = useRightPanelSheetLayout();
+  // The workshop opens the panel from the bottom bar, so it never becomes a side sheet.
+  void useRightPanelSheetLayout();
+  const prefersPlanSidebarSheet = false;
   const isMobileViewport = useMediaQuery("max-sm");
   // Focusing the composer without a tap raises the on-screen keyboard on touch devices.
   const isCoarsePointer = useMediaQuery({ pointer: "coarse" });
@@ -3956,6 +3959,8 @@ export default function ChatView(props: ChatViewProps) {
     <PanelLayoutControls
       {...panelToggleControlProps}
       showThreadPanelControl={!inlineRightPanelOwnsTitleBar}
+      showTerminalControl={false}
+      showRightPanelControl={false}
     />
   );
   const threadPanelHeaderControl = <ThreadPanelHeaderControl {...panelToggleControlProps} />;
@@ -3995,6 +4000,22 @@ export default function ChatView(props: ChatViewProps) {
         <DeviceSetupDialogHost threadKey={activeThreadKey} threadRef={activeThreadRef} />
       )}
       {rightPanelControlsAtRoot && !embedded ? panelLayoutControls : null}
+      {embedded ? null : (
+        <DockBridgeSync
+          t3Open={rightPanelOpen}
+          terminalOpen={Boolean(terminalUiState.terminalOpen)}
+          toggleTerminal={toggleTerminalVisibilityStable}
+          closePanel={closePreviewPanelStable}
+          addFiles={addFilesSurfaceStable}
+          addDiff={addDiffSurfaceStable}
+          addBrowser={() => createBrowserSurface()}
+          addTerminal={addTerminalSurfaceStable}
+          filesAvailable={activeProject !== null}
+          diffAvailable={diffAvailable}
+          browserAvailable={canOperatePreview && browserAvailable}
+          terminalAvailable={activeProject !== null && canOperateTerminal}
+        />
+      )}
       <div
         className={cn(
           "flex min-h-0 min-w-0 flex-col overflow-x-hidden",

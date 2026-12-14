@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 
+import { SidebarTrigger } from "../components/ui/sidebar";
 import { Popover, PopoverPopup, PopoverTrigger } from "../components/ui/popover";
 import { useNewThreadHandler } from "../hooks/useHandleNewThread";
 import { useProjects } from "../state/entities";
@@ -27,6 +28,7 @@ export function TopTabs() {
   const [accounts, setAccounts] = useState(false);
   return (
     <div className="ws-tabs-top no-drag">
+      <SidebarTrigger className="ws-trigger" aria-label="Toggle sidebar" />
       <button type="button" data-on={!gitOpen ? "" : undefined} onClick={() => set({ gitOpen: false })}>
         <MessageSquareIcon />
         Chat
