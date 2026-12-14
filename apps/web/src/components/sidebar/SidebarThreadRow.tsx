@@ -1380,7 +1380,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           role="img"
           aria-label={gt`Unsent draft`}
           data-testid={`sidebar-draft-indicator-${thread.id}`}
-          className="inline-flex shrink-0 items-center"
+          className="ws-draft inline-flex shrink-0 items-center"
         />
       }
       label={
@@ -1973,7 +1973,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                     // Outline rows keep the room for the title and show the icon alone.
                     <span
                       className={cn(
-                        "inline-flex items-center gap-1 text-xs font-medium",
+                        "ws-st inline-flex items-center gap-1 text-xs font-medium",
                         topStatus.className,
                       )}
                     >

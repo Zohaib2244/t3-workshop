@@ -2143,3 +2143,117 @@ body.ws-resizing .ws-grip::after {
   transform: translateY(-50%);
   filter: drop-shadow(0 2px 6px #0006);
 }
+
+/* ===== Round 11: the account picture, clearer ticket stubs, a status that stacks ===== */
+.ws-avatar {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--primary) 70%, transparent),
+    0 2px 8px #0007;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.ws-avatar:hover {
+  transform: translateY(-50%) scale(1.06);
+  box-shadow:
+    0 0 0 2px var(--primary),
+    0 4px 14px #0009;
+}
+
+/* The stub: the provider on a dark disc, the machine on a bright pill, both readable on any tint. */
+.ws-stub-prov {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: color-mix(in srgb, #0e0804 66%, transparent);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ws-tint) 75%, transparent);
+}
+.ws-stub-mach {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 18px;
+  border-radius: 6px;
+  background: color-mix(in srgb, #0e0804 66%, transparent);
+  color: color-mix(in srgb, var(--ws-env) 60%, #fff);
+}
+:root[data-ws] .ws-row .ws-stub-env {
+  width: 13px;
+  height: 13px;
+  color: inherit;
+}
+:root[data-ws] .ws-row .ws-stub {
+  gap: 6px;
+}
+:root[data-ws] .ws-row[aria-current] .ws-stub {
+  background: color-mix(in srgb, var(--primary) 38%, var(--ws-row, #2d2219));
+}
+:root[data-ws] .ws-row[aria-current] .ws-stub-prov {
+  box-shadow: 0 0 0 1.5px var(--primary);
+}
+:root[data-ws] .ws-row[data-testid="sidebar-row-slim"] .ws-stub-prov {
+  width: 24px;
+  height: 24px;
+}
+:root[data-ws] .ws-row[data-testid="sidebar-row-slim"] .ws-stub-prov span,
+:root[data-ws] .ws-row[data-testid="sidebar-row-slim"] .ws-stub-prov svg {
+  width: 15px;
+  height: 15px;
+}
+:root[data-ws] .ws-row[data-testid="sidebar-row-slim"] .ws-stub-mach {
+  display: none;
+}
+
+/* Status: the glyph stacked over its word (the inner span is the row, not its wrapper). */
+:root[data-ws] .ws-row .ws-st {
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+:root[data-ws] .ws-row .ws-st .ws-sg {
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+:root[data-ws] .ws-row .ws-st .ws-sg-spin circle {
+  opacity: 0.3;
+}
+
+/* A draft: the pen sits in a warm chip and keeps writing. */
+.ws-draft {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--warning, #e8972e) 24%, transparent);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--warning, #e8972e) 65%, transparent);
+}
+.ws-draft svg {
+  width: 12px;
+  height: 12px;
+  color: color-mix(in srgb, var(--warning, #e8972e) 70%, #fff);
+  animation: ws-write 1.8s ease-in-out infinite;
+  transform-origin: 20% 80%;
+}
+@keyframes ws-write {
+  0%, 100% { transform: rotate(0) translateX(0); }
+  25% { transform: rotate(-10deg) translateX(1px); }
+  50% { transform: rotate(6deg) translateX(-1px); }
+  75% { transform: rotate(-6deg) translateX(1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-draft svg { animation: none; }
+}

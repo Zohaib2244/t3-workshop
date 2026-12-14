@@ -71,14 +71,18 @@ export function RowStub({
       }
     >
       {entry ? (
-        <ProviderInstanceIcon
-          driverKind={entry.driverKind}
-          displayName={entry.displayName}
-          className="size-[22px]"
-          iconClassName="size-[22px]"
-        />
+        <span className="ws-stub-prov">
+          <ProviderInstanceIcon
+            driverKind={entry.driverKind}
+            displayName={entry.displayName}
+            className="size-[18px]"
+            iconClassName="size-[18px]"
+          />
+        </span>
       ) : null}
-      <Machine className="ws-stub-env" />
+      <span className="ws-stub-mach">
+        <Machine className="ws-stub-env" />
+      </span>
     </span>
   );
 }

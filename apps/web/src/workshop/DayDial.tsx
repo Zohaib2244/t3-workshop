@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useWorkshop } from "./store";
 import { useNow } from "./useHour";
 
-function useFullscreen(): boolean {
+export function useFullscreen(): boolean {
   const bridge = typeof window === "undefined" ? undefined : window.desktopBridge;
   const [fullscreen, setFullscreen] = useState(() =>
     typeof bridge?.getWindowFullscreenState === "function" ? bridge.getWindowFullscreenState() : false,
