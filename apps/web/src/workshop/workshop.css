@@ -767,15 +767,15 @@
 /* ===== Workshop look: a dark warm room, the app as floating cards ===== */
 :root[data-ws].dark,
 :root[data-ws].dark [data-app-sidebar] {
-  --background: #1b1411;
+  --background: var(--ws-bg, #1b1411);
   --foreground: #f4e9df;
-  --card: #261c16;
+  --card: var(--ws-card, #261c16);
   --card-foreground: #f4e9df;
-  --popover: #2a1f19;
+  --popover: var(--ws-card, #2a1f19);
   --popover-foreground: #f4e9df;
-  --primary: #ff7a3d;
+  --primary: var(--ws-accent, #ff7a3d);
   --primary-foreground: #fff;
-  --ring: #ff7a3d;
+  --ring: var(--ws-accent, #ff7a3d);
   --accent: #ffffff0f;
   --accent-foreground: #f4e9df;
   --muted: #ffffff0a;
@@ -783,8 +783,8 @@
   --secondary-label: #a8968a;
   --border: #ffffff17;
   --input: #ffffff1f;
-  --message-surface: #3a2a21;
-  --sidebar: #1d1612;
+  --message-surface: var(--ws-row-hover, #3a2a21);
+  --sidebar: var(--ws-bg2, #1d1612);
   --sidebar-foreground: #f4e9df;
   --sidebar-muted-foreground: #b4a294;
   --sidebar-border: #ffffff17;
@@ -811,7 +811,7 @@
   box-shadow: 0 12px 40px #0008;
 }
 :root[data-ws].dark [data-slot="sidebar-inner"] {
-  background: color-mix(in srgb, #1d1612 var(--ws-panel), transparent);
+  background: color-mix(in srgb, var(--ws-bg2, #1d1612) var(--ws-panel), transparent);
 }
 :root[data-ws] [data-slot="sidebar-inset"] {
   background: transparent;
@@ -962,8 +962,8 @@
   margin-right: 84px;
 }
 :root[data-ws].dark {
-  --message-action: #ff7a3d !important;
-  --message-action-hover: #ff8d57 !important;
+  --message-action: var(--ws-accent, #ff7a3d) !important;
+  --message-action-hover: var(--ws-accent, #ff8d57) !important;
   --message-action-foreground: #fff;
 }
 /* Rows a little tighter, like tickets in a rack. */
@@ -978,42 +978,58 @@
   background: var(--primary) !important;
 }
 
-/* ===== Thread tickets: machine square | title + account | status ===== */
+/* ===== Thread tickets: a tinted end with the provider and machine, notched off from the card ===== */
 :root[data-ws] .ws-row {
-  padding-left: 46px;
+  --stub: 50px;
+  padding-left: var(--stub);
+  border: 0;
   border-radius: 12px;
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, #2a201a 88%, transparent) !important;
-  box-shadow: 0 2px 8px #0005;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ws-row, #2d2219) 92%, transparent) !important;
+  /* Half-circle bites out of the top and bottom edge where the tinted end meets the card. */
+  -webkit-mask:
+    radial-gradient(circle 6px at var(--stub) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 6px at var(--stub) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle 6px at var(--stub) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 6px at var(--stub) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  transition: background 0.15s;
 }
 :root[data-ws] .ws-row:hover {
-  background: color-mix(in srgb, #33271f 92%, transparent) !important;
+  background: color-mix(in srgb, var(--ws-row-hover, #38291f) 94%, transparent) !important;
 }
 :root[data-ws] .ws-row[aria-current] {
-  outline: 1.5px solid var(--primary);
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent),
-    0 2px 8px #0005;
+  outline: 0;
+  background: color-mix(in srgb, var(--primary) 16%, var(--ws-row, #2d2219)) !important;
+  box-shadow: inset 0 0 0 1.5px var(--primary);
 }
 :root[data-ws] .ws-row .ws-stub {
-  inset: 7px auto 7px 7px;
-  width: 32px;
-  border: 0;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--ws-env) 30%, #2a201a);
-  color: color-mix(in srgb, var(--ws-env) 75%, #fff);
-  font-size: 9.5px;
-  letter-spacing: 0.04em;
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--stub);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: color-mix(in srgb, var(--ws-tint) 30%, var(--ws-row, #2d2219));
+  border-right: 2px dashed color-mix(in srgb, var(--ws-tint) 45%, transparent);
+  pointer-events: none;
+}
+.ws-stub-env {
+  width: 14px;
+  height: 14px;
+  color: var(--ws-env);
 }
 :root[data-ws] .ws-row .ws-card {
   height: auto !important;
-  min-height: 52px;
+  min-height: 56px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 7px 64px 7px 4px;
+  padding: 8px 62px 8px 12px;
 }
-/* The group already names the project and the square names the machine. */
+/* The group names the project, the tab names the machine, and the time is left out. */
 :root[data-ws] .ws-row .ws-top-tokens,
 :root[data-ws] .ws-row .ws-meta {
   display: none !important;
@@ -1024,12 +1040,12 @@
 :root[data-ws] .ws-row .ws-card > div.mt-1 {
   margin-top: 0;
   height: auto;
+  font-size: 13.5px;
   font-weight: 700;
-  font-size: 13px;
 }
 :root[data-ws] .ws-row .ws-status {
   position: absolute;
-  right: 10px;
+  right: 12px;
   top: 50%;
   transform: translateY(-50%);
   height: auto;
@@ -1041,16 +1057,16 @@
   font-weight: 700;
 }
 :root[data-ws] .ws-row .ws-status > span:first-child svg {
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
 }
 .ws-acct-line {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin-top: 2px;
+  margin-top: 3px;
 }
 .ws-acct-line .ws-account {
-  font-size: 11px;
-  max-width: 9rem;
+  font-size: 11.5px;
+  max-width: 10rem;
 }

@@ -1857,7 +1857,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             />
           }
         >
-          <RowStub environmentId={thread.environmentId} />
+          <RowStub environmentId={thread.environmentId} entry={providerEntry} />
           {/* `contents` keeps one-line rows a single flex row. */}
           <div className={multiline ? "flex h-6 min-w-0 items-center gap-2.5" : "contents"}>
             {inFolder ? null : (
@@ -2114,7 +2114,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           />
         }
       >
-        <RowStub environmentId={thread.environmentId} />
+        <RowStub environmentId={thread.environmentId} entry={providerEntry} />
         {/* Set through a class, not an inline height: without app CSS (browser tests), the
             unstyled contents would overflow a fixed height onto the next card. */}
         <div
@@ -2179,8 +2179,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 >
                   {statusInSlot && statusNode !== null ? (
                     statusNode
-                  ) : timeInStatusSlot ? (
-                    <RelativeTimeLabel timestamp={resolveThreadActivityTimestamp(thread)} />
                   ) : null}
                 </span>
                 {hasStatusSlotControls ? (
@@ -2266,12 +2264,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           )}
           {providerEntry ? (
             <div className="ws-acct-line">
-              <ProviderInstanceIcon
-                driverKind={providerEntry.driverKind}
-                displayName={providerEntry.displayName}
-                className="size-3.5"
-                iconClassName="size-3.5"
-              />
               <AccountTag
                 instanceId={providerEntry.instanceId}
                 name={providerEntry.displayName}
