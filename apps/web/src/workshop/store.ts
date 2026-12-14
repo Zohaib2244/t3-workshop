@@ -10,19 +10,24 @@ export interface RoomFraming {
   y: number;
   flip: boolean;
   dim: number;
-  blur: number;
-  tint: boolean;
   mug?: Point | undefined;
   lamp?: Point | undefined;
   cat?: Point | undefined;
-  /** Fit the painting's height and fill the sides with a soft copy, for tall pictures. */
-  fitHeight?: boolean | undefined;
 }
 
-export type LightMode = "off" | "auto" | "day" | "night" | "late";
-export type PanelStyle = "glass" | "frosted" | "clear" | "solid";
+export type PanelStyle = "clear" | "glass" | "solid";
+export const DEFAULT_ROOM = "rainy-forest";
 export type SectionTint = "theme" | "icon";
-export const EFFECTS = ["rain", "snow", "fireflies", "dust", "embers", "stars", "fog", "rays"] as const;
+export const EFFECTS = [
+  "rain",
+  "snow",
+  "fireflies",
+  "dust",
+  "embers",
+  "stars",
+  "fog",
+  "rays",
+] as const;
 export type EffectId = (typeof EFFECTS)[number];
 export type DockSize = "S" | "M" | "L";
 
@@ -37,12 +42,9 @@ export interface OwnRoom {
   id: string;
   name: string;
   src: string;
-  /** A night version of the same picture; the two cross-fade through the day. */
-  night?: string;
 }
 
 interface WorkshopState {
-  light: LightMode;
   panels: PanelStyle;
   room: string;
   framing: Record<string, Partial<RoomFraming>>;
@@ -53,8 +55,6 @@ interface WorkshopState {
   fxAmount: number;
   /** 0 off, 1 subtle, 2 strong: the picture drifts with the pointer. */
   parallax: 0 | 1 | 2;
-  /** Scrub the clock for the day–night cycle; null follows the real time. */
-  hourOverride: number | null;
   sectionTint: SectionTint;
   dockOpen: boolean;
   dockSize: DockSize;
@@ -87,16 +87,14 @@ interface WorkshopState {
 export const useWorkshop = create<WorkshopState>()(
   persist(
     (set) => ({
-      light: "auto",
       panels: "glass",
-      room: "cabin-fire",
+      room: DEFAULT_ROOM,
       framing: {},
       own: [],
       machineCodes: {},
       effects: {},
       fxAmount: 0.6,
       parallax: 1,
-      hourOverride: null,
       sectionTint: "theme",
       dockOpen: false,
       dockSize: "M",
@@ -122,11 +120,18 @@ export const useWorkshop = create<WorkshopState>()(
     }),
     {
       name: "t3-workshop:v1",
-      version: 2,
-      // The cabin became the default room; everything else a person set up is kept.
+      version: 3,
+      // The old scenes and the time-of-day modes are gone. One of those modes, "Late", forced
+      // solid panels without saying so, so the panel choice starts again too.
       migrate: (stored, version) => {
-        const state = (stored ?? {}) as Record<string, unknown>;
-        return (version < 2 ? { ...state, room: "cabin-fire" } : state) as never;
+        const state = { ...((stored ?? {}) as Record<string, unknown>) };
+        if (version < 3) {
+          delete state["light"];
+          delete state["hourOverride"];
+          state["panels"] = "glass";
+          if (!String(state["room"]).startsWith("own-")) state["room"] = DEFAULT_ROOM;
+        }
+        return state as never;
       },
     },
   ),

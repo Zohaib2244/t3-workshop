@@ -16,7 +16,7 @@ export function TopTabs() {
   return null;
 }
 
-/** Right of the thread title: who needs you, the video slot, light and room. */
+/** Right of the thread title: who needs you, and how the workshop looks. */
 export function TopTools() {
   const navigate = useNavigate();
   const gt = useGT();
@@ -54,12 +54,11 @@ export function TopTools() {
         </button>
       ) : null}
       <Popover open={look} onOpenChange={setLook}>
-        <PopoverTrigger render={<button type="button" aria-label={gt`Light and room`} />}>
+        <PopoverTrigger render={<button type="button" aria-label={gt`Wallpaper and look`} />}>
           <PaletteIcon />
         </PopoverTrigger>
-        <PopoverPopup side="bottom" align="end" className="w-80">
+        <PopoverPopup side="bottom" align="end" className="w-[22rem]">
           <Look
-            onHide={() => setLook(false)}
             onRepaint={(prompt) => {
               const project = projects[0];
               if (project)

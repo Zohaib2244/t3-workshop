@@ -3,7 +3,6 @@ import { useSyncExternalStore } from "react";
 
 import { isElectron } from "../env";
 import { isMacPlatform } from "../lib/utils";
-import { useWorkshop } from "./store";
 import { useNow } from "./useHour";
 
 // Asking is a blocking call into the desktop app, so the answer is kept between changes.
@@ -66,8 +65,7 @@ function sky(hour: number): readonly [string, string] {
  */
 export function DayDial() {
   const now = useNow();
-  const override = useWorkshop((state) => state.hourOverride);
-  const hour = override ?? now.getHours() + now.getMinutes() / 60;
+  const hour = now.getHours() + now.getMinutes() / 60;
   const angle = ((hour - 12) / 24) * Math.PI * 2;
   const x = 16 + Math.sin(angle) * 10.5;
   const y = 16 - Math.cos(angle) * 10.5;
