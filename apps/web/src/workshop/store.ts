@@ -59,6 +59,10 @@ interface WorkshopState {
   dockOpen: boolean;
   dockSize: DockSize;
   dockTop: boolean;
+  /** Height of the video card, in percent of the window height. */
+  dockH: number;
+  /** The bottom tab that was open last, so the collapsed bar can bring it back. */
+  lastTab: "git" | "files" | "diff" | "browser" | "terminal";
   gitOpen: boolean;
   gitWide: boolean;
   /** "environmentId|folder" of the repository the Git panel shows; null follows the open thread. */
@@ -97,6 +101,8 @@ export const useWorkshop = create<WorkshopState>()(
       dockOpen: false,
       dockSize: "M",
       dockTop: true,
+      dockH: 32,
+      lastTab: "files",
       gitOpen: false,
       gitWide: false,
       gitTarget: null,

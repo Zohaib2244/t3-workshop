@@ -38,6 +38,14 @@ function blend(hour: number) {
   return { a, b, mix: Math.min(1, Math.max(0, (hour - from) / (to - from))) };
 }
 
+interface Ghost {
+  id: string;
+  src: string;
+  fill: boolean;
+  box: { width: number; height: number; left: number; top: number };
+  image: React.CSSProperties;
+}
+
 /** The painting behind the whole app, and the few movements that report on the agents. */
 export function RoomLayer() {
   const state = useWorkshop();
@@ -116,6 +124,28 @@ export function RoomLayer() {
   const at = (point: readonly [number, number]) => ({
     x: framing.flip ? 1 - point[0] : point[0],
     y: point[1],
+  });
+
+  // Changing wallpaper melts from the old picture to the new one instead of cutting.
+  const snapshot = useRef<Ghost | null>(null);
+  const lastRoom = useRef(room.id);
+  const [ghost, setGhost] = useState<Ghost | null>(null);
+  useLayoutEffect(() => {
+    if (lastRoom.current === room.id) return;
+    lastRoom.current = room.id;
+    if (!snapshot.current) return;
+    setGhost(snapshot.current);
+    const timer = window.setTimeout(() => setGhost(null), 1100);
+    return () => window.clearTimeout(timer);
+  }, [room.id]);
+  useEffect(() => {
+    snapshot.current = {
+      id: room.id,
+      src: room.src ?? phaseArt(opacity("night") > 0.5 ? "night" : "noon"),
+      fill: Boolean(framing.fitHeight && room.src),
+      box: { width, height, left: (viewport.w - width) * framing.x, top: (viewport.h - height) * framing.y },
+      image: imageStyle,
+    };
   });
 
   const par = useRef<HTMLDivElement>(null);
@@ -305,6 +335,14 @@ export function RoomLayer() {
         <canvas ref={canvas} width={470} height={canvasHeight} />
       </div>
       </div>
+      {ghost ? (
+        <div className="ws-ghost" key={ghost.id}>
+          {ghost.fill ? <img className="ws-room-fill" src={ghost.src} alt="" /> : null}
+          <div className="ws-scene" data-fit={ghost.fill ? "" : undefined} style={ghost.box}>
+            <img src={ghost.src} alt="" style={ghost.image} />
+          </div>
+        </div>
+      ) : null}
       <canvas ref={fxCanvas} className="ws-fx" width={viewport.w} height={viewport.h} />
     </div>
   );

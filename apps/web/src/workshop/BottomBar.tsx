@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ChevronDownIcon,
+  ChevronUpIcon,
   FilesIcon,
   GitBranchIcon,
   GlobeIcon,
@@ -64,7 +65,7 @@ export function BottomBar() {
       set({ dockOpen: !video });
       return;
     }
-    set({ gitOpen: !git });
+    set({ gitOpen: !git, lastTab: "git" });
     if (!git) closeT3();
   };
   const openT3 = (action: () => void) => {
@@ -72,6 +73,14 @@ export function BottomBar() {
     // The terminal is a tab here, never T3's own drawer on top of the panel.
     if (bridge.terminalOpen) bridge.toggleTerminal();
     action();
+  };
+  const reopen = () => {
+    const last = useWorkshop.getState().lastTab;
+    if (last === "git") openMine("gitOpen");
+    else if (last === "diff") openT3(bridge.addDiff);
+    else if (last === "browser") openT3(bridge.addBrowser);
+    else if (last === "terminal") openT3(bridge.addTerminal);
+    else openT3(bridge.addFiles);
   };
   const closeAll = () => {
     set({ gitOpen: false, bottomMax: false });
@@ -136,12 +145,17 @@ export function BottomBar() {
           />
         ) : null}
         {tab("Git", GitBranchIcon, git, () => openMine("gitOpen"))}
-        {tab("Files", FilesIcon, false, () => openT3(bridge.addFiles), !bridge.filesAvailable)}
-        {tab("Changes", GitCompareIcon, false, () => openT3(bridge.addDiff), !bridge.diffAvailable)}
-        {tab("Browser", GlobeIcon, false, () => openT3(bridge.addBrowser), !bridge.browserAvailable)}
-        {tab("Terminal", TerminalIcon, false, () => openT3(bridge.addTerminal), !bridge.terminalAvailable)}
+        {tab("Files", FilesIcon, false, () => { set({ lastTab: "files" }); openT3(bridge.addFiles); }, !bridge.filesAvailable)}
+        {tab("Changes", GitCompareIcon, false, () => { set({ lastTab: "diff" }); openT3(bridge.addDiff); }, !bridge.diffAvailable)}
+        {tab("Browser", GlobeIcon, false, () => { set({ lastTab: "browser" }); openT3(bridge.addBrowser); }, !bridge.browserAvailable)}
+        {tab("Terminal", TerminalIcon, false, () => { set({ lastTab: "terminal" }); openT3(bridge.addTerminal); }, !bridge.terminalAvailable)}
         {tab("Video", TvMinimalPlayIcon, video, () => openMine("dockOpen"))}
         <span className="flex-1" />
+        {!open ? (
+          <button type="button" className="ws-bar-icon" aria-label="Open the panel" onClick={reopen}>
+            <ChevronUpIcon />
+          </button>
+        ) : null}
         {open ? (
           <>
             <button
@@ -158,6 +172,7 @@ export function BottomBar() {
           </>
         ) : null}
       </div>
+      <div id="ws-video-bottom" className="ws-video-host" />
     </>
   );
 }

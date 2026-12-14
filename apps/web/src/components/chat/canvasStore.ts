@@ -194,14 +194,16 @@ export function resolveChatCanvasModel({
     overlapsDetailsCard: openLayout.overlapsDetailsCard,
     topInset: detailsCardTopInset,
   });
-  const detailsCardMode: ThreadPanelPresentation = detailsCardPlacement ? "inline" : "popover";
+  // Workshop: thread details are always a dropdown from the top bar, never a card in the chat.
+  void detailsCardPlacement;
+  const detailsCardMode: ThreadPanelPresentation = "popover";
   return {
     container,
     lane,
     layout,
     detailsCardTopInset,
     preferredDetailsCard,
-    detailsCardPlacement,
+    detailsCardPlacement: null,
     detailsCardMode,
   };
 }

@@ -673,6 +673,18 @@ const TOP_STATUS_ICONS = {
 
 import { StatusGlyph } from "../../workshop/StatusGlyph";
 
+const SHORT_STATUS = {
+  connection: "offline",
+  working: "working",
+  waiting: "wait",
+  input: "you",
+  request: "you",
+  approval: "you",
+  failed: "failed",
+  done: "done",
+  woke: "woke",
+} as const;
+
 function TopStatusIcon(props: { icon: keyof typeof TOP_STATUS_ICONS; className: string }) {
   return <StatusGlyph kind={props.icon} className={props.className} />;
 }
@@ -1966,7 +1978,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                       )}
                     >
                       <TopStatusIcon icon={topStatus.icon} className="size-3" />
-                      {outline ? null : topStatus.label}
+                      {outline ? null : <span className="ws-status-word">{SHORT_STATUS[topStatus.icon]}</span>}
                     </span>
                   ) : null}
                 </span>

@@ -44,6 +44,7 @@ import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUp
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { Clock } from "../../workshop/Clock";
 import { HeadNew } from "../../workshop/HeadNew";
+import { DayDial } from "../../workshop/DayDial";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -79,6 +80,7 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
         />
       </div>
       <div className="relative z-10 flex h-8 min-w-0 flex-1 flex-wrap content-start items-center gap-x-2 overflow-hidden py-0.5">
+        <DayDial />
         <Clock />
         {pillLabel ? (
           <div className="ml-1 flex h-7 items-center">

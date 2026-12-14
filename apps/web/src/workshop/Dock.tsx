@@ -20,8 +20,11 @@ function useHost(id: string): HTMLElement | null {
 }
 
 export function Dock() {
-  const { dockOpen, set } = useWorkshop();
-  const host = useHost("ws-video");
+  const { dockOpen, dockTop, dockH, set } = useWorkshop();
+  const host = useHost(dockTop ? "ws-video" : "ws-video-bottom");
+  useEffect(() => {
+    document.documentElement.style.setProperty("--ws-video-h", `${dockH}vh`);
+  }, [dockH]);
   if (!dockOpen || !host) return null;
   return createPortal(
     <div className="ws-dock">

@@ -4,7 +4,7 @@ import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
 import { useSidebar } from "../components/ui/sidebar";
 
 const EDGE = 8;
-const LEAVE_MS = 280;
+const LEAVE_MS = 320;
 
 /**
  * Arc-style sidebar. Pinned, it sits beside the chat. Unpinned, it hides, and moving the pointer
@@ -26,19 +26,39 @@ export function ArcSidebar() {
     return () => document.documentElement.removeAttribute("data-ws-peek");
   }, [hidden, peek]);
 
+  // Leaving the floating sidebar (or the window) hides it again, unless a menu from it is open.
   useEffect(() => {
     if (!hidden || !peek) return;
-    const move = (event: PointerEvent) => {
-      const card = document.querySelector<HTMLElement>('[data-slot="sidebar-container"]');
-      const right = card?.getBoundingClientRect().right ?? 0;
+    const card = document.querySelector<HTMLElement>('[data-slot="sidebar-container"]');
+    const menuOpen = () =>
+      document.querySelector(
+        '[data-slot="popover-popup"], [data-slot="menu-popup"], [data-slot="dialog-popup"], [role="menu"], [role="dialog"]',
+      ) !== null;
+    const away = () => {
       window.clearTimeout(closing.current);
-      if (event.clientX > right + 14) {
-        closing.current = window.setTimeout(() => setPeek(false), LEAVE_MS);
-      }
+      closing.current = window.setTimeout(() => {
+        if (menuOpen()) away();
+        else setPeek(false);
+      }, LEAVE_MS);
     };
+    const back = () => window.clearTimeout(closing.current);
+    const move = (event: PointerEvent) => {
+      const right = card?.getBoundingClientRect().right ?? 0;
+      if (event.clientX > right + 6) away();
+      else back();
+    };
+    away();
+    card?.addEventListener("pointerenter", back);
+    card?.addEventListener("pointerleave", away);
+    document.documentElement.addEventListener("pointerleave", away);
     window.addEventListener("pointermove", move);
+    window.addEventListener("blur", away);
     return () => {
+      card?.removeEventListener("pointerenter", back);
+      card?.removeEventListener("pointerleave", away);
+      document.documentElement.removeEventListener("pointerleave", away);
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("blur", away);
       window.clearTimeout(closing.current);
     };
   }, [hidden, peek]);

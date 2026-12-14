@@ -27,10 +27,9 @@ export function StatusGlyph({ kind, className }: { kind: StatusKind; className?:
   switch (kind) {
     case "working":
       return (
-        <svg viewBox="0 0 24 24" aria-hidden className={cn(base, "ws-sg-working")}>
-          <circle cx="5" cy="12" r="2.6" fill="currentColor" />
-          <circle cx="12" cy="12" r="2.6" fill="currentColor" />
-          <circle cx="19" cy="12" r="2.6" fill="currentColor" />
+        <svg viewBox="0 0 24 24" aria-hidden className={cn(base, "ws-sg-spin")}>
+          <circle cx="12" cy="12" r="8.5" {...stroke} opacity={0.22} />
+          <path d="M12 3.5a8.5 8.5 0 018.5 8.5" {...stroke} strokeWidth={2.6} />
         </svg>
       );
     case "done":
@@ -42,27 +41,18 @@ export function StatusGlyph({ kind, className }: { kind: StatusKind; className?:
       );
     case "waiting":
       return (
-        <svg viewBox="0 0 24 24" aria-hidden className={cn(base, "ws-sg-waiting")}>
-          <circle cx="12" cy="12" r="9" {...stroke} strokeDasharray="3 4" />
-          <circle cx="12" cy="12" r="2.6" fill="currentColor" />
+        <svg viewBox="0 0 24 24" aria-hidden className={cn(base, "ws-sg-turn")}>
+          <path d="M6.5 3.5h11M6.5 20.5h11M8 3.5c0 4 2.5 5 4 8.5-1.5 3.5-4 4.5-4 8.5M16 3.5c0 4-2.5 5-4 8.5 1.5 3.5 4 4.5 4 8.5" {...stroke} />
+          <path d="M10 18.5h4" {...stroke} />
         </svg>
       );
     case "input":
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden className={cn(base, "ws-sg-pulse")}>
-          <path d="M4 5h16v11H11l-5 4v-4H4z" {...stroke} />
-          <circle cx="8.5" cy="10.5" r="1.2" fill="currentColor" />
-          <circle cx="12" cy="10.5" r="1.2" fill="currentColor" />
-          <circle cx="15.5" cy="10.5" r="1.2" fill="currentColor" />
-        </svg>
-      );
     case "approval":
     case "request":
       return (
-        <svg viewBox="0 0 24 24" aria-hidden className={cn(base, "ws-sg-pulse")}>
-          <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" {...stroke} />
-          <path d="M12 8v5" {...stroke} />
-          <circle cx="12" cy="16.2" r="1" fill="currentColor" />
+        <svg viewBox="0 0 24 24" aria-hidden className={cn(base, "ws-sg-ring-bell")}>
+          <path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15z" {...stroke} />
+          <path d="M10 20.5a2 2 0 004 0" {...stroke} />
         </svg>
       );
     case "failed":
@@ -75,9 +65,9 @@ export function StatusGlyph({ kind, className }: { kind: StatusKind; className?:
       );
     case "woke":
       return (
-        <svg viewBox="0 0 24 24" aria-hidden className={cn(base, "ws-sg-shake")}>
-          <circle cx="12" cy="13" r="7.5" {...stroke} />
-          <path d="M12 9v4l2.5 2M4 5l3-2M20 5l-3-2" {...stroke} />
+        <svg viewBox="0 0 24 24" aria-hidden className={cn(base, "ws-sg-turn")}>
+          <circle cx="12" cy="12" r="4" {...stroke} />
+          <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" {...stroke} />
         </svg>
       );
     default:

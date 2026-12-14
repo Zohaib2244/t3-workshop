@@ -28,7 +28,7 @@ const PANELS: ReadonlyArray<readonly [PanelStyle, string, string]> = [
   ["clear", "Clear", "Barely there, the picture shows"],
   ["solid", "Solid", "No see-through at all"],
 ];
-const TABS = ["Wallpaper", "Effects", "Time", "Style", "Machines"] as const;
+const TABS = ["Wallpaper", "Effects", "Time", "Style", "Video", "Machines"] as const;
 type Tab = (typeof TABS)[number];
 function Segment<T extends string>(props: {
   value: T;
@@ -366,6 +366,44 @@ export function Look({ onRepaint }: { onRepaint: (request: string) => void; onHi
                 </div>
               </>
             ) : null}
+          </>
+        ) : null}
+
+        {tab === "Video" ? (
+          <>
+            <Heading>VIDEO CARD</Heading>
+            <label className="grid grid-cols-[4.5rem_1fr_2.5rem] items-center gap-2">
+              Height
+              <input
+                type="range"
+                min={18}
+                max={60}
+                step={1}
+                value={state.dockH}
+                onChange={(event) => state.set({ dockH: Number(event.target.value) })}
+              />
+              <span className="text-right text-muted-foreground">{state.dockH}%</span>
+            </label>
+            <Heading>POSITION</Heading>
+            <Segment
+              value={state.dockTop ? "top" : "bottom"}
+              options={[
+                ["top", "Above the chat"],
+                ["bottom", "Very bottom"],
+              ]}
+              onPick={(value) => state.set({ dockTop: value === "top" })}
+            />
+            <Button
+              size="xs"
+              variant={state.dockOpen ? "default" : "outline"}
+              className="self-start"
+              onClick={() => state.set({ dockOpen: !state.dockOpen })}
+            >
+              {state.dockOpen ? "Video card is open" : "Open the video card"}
+            </Button>
+            <span className="text-muted-foreground">
+              The height is a share of the window, so it follows portrait and landscape.
+            </span>
           </>
         ) : null}
 

@@ -1276,22 +1276,27 @@ body.ws-resizing {
 :root[data-ws] .ws-row[data-testid="sidebar-row-folder"] .ws-meta {
   display: none !important;
 }
+/* Status: an icon over a short word, tucked at the right, centred on the row. */
 :root[data-ws] .ws-row[data-testid="sidebar-row-folder"] .ws-status {
-  position: static;
-  flex: none;
-  margin-left: auto;
-  transform: none;
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
   height: auto;
+  min-width: 40px;
+  justify-content: center;
 }
 :root[data-ws] .ws-row[data-testid="sidebar-row-folder"] .ws-status > span:first-child {
-  flex-direction: row;
-  gap: 4px;
-  font-size: 11px;
-  font-weight: 700;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
 }
 :root[data-ws] .ws-row[data-testid="sidebar-row-folder"] .ws-status > span:first-child svg {
-  width: 14px;
-  height: 14px;
+  width: 20px;
+  height: 20px;
 }
 :root[data-ws] .ws-row[data-testid="sidebar-row-folder"] .ws-acct-line {
   padding-right: 0;
@@ -1985,7 +1990,7 @@ body.ws-resizing .ws-grip::after {
   transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .ws-video-host:has(> .ws-dock) {
-  height: clamp(190px, 32vh, 460px);
+  height: clamp(150px, var(--ws-video-h, 32vh), 75vh);
   margin-top: 0;
   border: 1px solid var(--border);
   background: var(--ws-surface);
@@ -2019,4 +2024,122 @@ body.ws-resizing .ws-grip::after {
 }
 .ws-head-tools {
   gap: 3px;
+}
+
+/* The video card: the slot sits inside at a concentric curve (outer 16 - padding 8 = 8). */
+.ws-dock {
+  padding: 8px;
+}
+.ws-dock .ws-slot {
+  border-radius: 8px;
+  border-width: 1px;
+}
+.ws-dock-close {
+  top: 16px;
+  right: 16px;
+}
+.ws-video-host:has(> .ws-dock) {
+  margin-bottom: 0;
+}
+#ws-video-bottom.ws-video-host:has(> .ws-dock) {
+  margin-top: var(--ws-gap);
+}
+
+/* Thread tickets, cleaned up: no dashed seam, no stray shadow, one clean rounded shape. */
+:root[data-ws] .ws-row {
+  box-shadow: none;
+}
+:root[data-ws] .ws-row .ws-stub {
+  border-right: 0;
+  border-radius: 12px 0 0 12px;
+}
+:root[data-ws] .ws-row[aria-current] {
+  box-shadow: inset 0 0 0 1.5px var(--primary);
+}
+:root[data-ws] .ws-row[data-testid="sidebar-row-folder"] {
+  padding-right: 54px !important;
+}
+:root[data-ws] .ws-row[data-testid="sidebar-row-slim"] .ws-stub {
+  border-radius: 10px 0 0 10px;
+}
+
+/* The old wallpaper fades out over the new one. */
+.ws-ghost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: ws-ghost-out 1s ease-in-out forwards;
+}
+@keyframes ws-ghost-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ws-spin { to { transform: rotate(360deg); } }
+.ws-sg-spin { animation: ws-spin 1s linear infinite; transform-origin: center; }
+@keyframes ws-flip { 0%, 70% { transform: rotate(0); } 100% { transform: rotate(180deg); } }
+.ws-sg-turn { animation: ws-flip 2.4s ease-in-out infinite; transform-origin: center; }
+@keyframes ws-bell { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(14deg); } 80% { transform: rotate(-12deg); } 90% { transform: rotate(8deg); } }
+.ws-sg-ring-bell { animation: ws-bell 2.4s ease-in-out infinite; transform-origin: 50% 12%; }
+.ws-status-word { text-transform: lowercase; }
+
+/* The sidebar slides on the GPU: hidden it waits off-screen, peeking it glides in and out. */
+[data-slot="sidebar"][data-state="collapsed"] [data-slot="sidebar-container"] {
+  left: 0 !important;
+  transform: translateX(calc(-100% - 24px));
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition:
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease !important;
+}
+:root[data-ws-peek] [data-slot="sidebar"] [data-slot="sidebar-container"] {
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+}
+[data-slot="sidebar"][data-state="expanded"] [data-slot="sidebar-container"] {
+  transition:
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease,
+    width 0.2s ease !important;
+}
+
+/* Top bar: the window's traffic lights sit inside it when the sidebar is hidden. */
+:root:has([data-slot="sidebar"][data-state="collapsed"]) .ws-main [data-chat-header] {
+  padding-left: 0 !important;
+}
+:root:has([data-slot="sidebar"][data-state="collapsed"]) .ws-topbar {
+  padding-left: calc(var(--desktop-window-controls-inset, 0px) + 4px);
+}
+:root[data-ws] .ws-topbar {
+  padding-right: 46px !important;
+  min-height: 42px;
+}
+:root[data-ws] .ws-through > [data-workspace-titlebar-controls] {
+  top: 0 !important;
+  right: 7px !important;
+  height: 42px !important;
+  align-items: center;
+}
+:root[data-ws] .ws-through > [data-workspace-titlebar-controls] button,
+:root[data-ws] .ws-through > [data-workspace-titlebar-controls] [data-thread-panel-toggle] > * {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  color: var(--muted-foreground);
+}
+
+.ws-dial {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  transform: translateY(-50%);
+  filter: drop-shadow(0 2px 6px #0006);
 }
