@@ -41,6 +41,15 @@ import { registerChatOverlay } from "./threadOverlayRetention";
 import { mediaReferenceFileName } from "@t3tools/client-runtime/media-reference";
 import { mediaMimeType, mediaMimeTypeFromExtension } from "@t3tools/shared/mediaPreview";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import {
+  ComparePane,
+  imageKey,
+  ReviewBar,
+  ReviewGrid,
+  type ReviewMode,
+  useReview,
+  verdictForKey,
+} from "../../workshop/ReviewPanel";
 
 interface ExpandedImageDialogProps {
   preview: ExpandedImagePreview;
@@ -134,6 +143,10 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
 }: ExpandedImageDialogProps) {
   const gt = useGT();
   const [imageOffset, setImageOffset] = useState(0);
+  // Judging a set of pictures: how they are shown, which one is pinned for comparing, and the verdicts.
+  const [reviewMode, setReviewMode] = useState<ReviewMode>("single");
+  const [pinned, setPinned] = useState<number | null>(null);
+  const rate = useReview((state) => state.set);
   const [failedImageSrc, setFailedImageSrc] = useState<string | null>(null);
   const [accessibilityDetailsSrc, setAccessibilityDetailsSrc] = useState<string | null>(null);
   const zoomableImageRef = useRef<ZoomableImageHandle>(null);
@@ -228,6 +241,33 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
       event.preventDefault();
       event.stopPropagation();
       return;
+    }
+    if (!editing && !event.metaKey && !event.ctrlKey && !event.altKey && item && !item.type) {
+      const key = event.key.toLowerCase();
+      const verdict = verdictForKey(key);
+      if (verdict) {
+        event.preventDefault();
+        event.stopPropagation();
+        rate(imageKey(item), verdict === "clear" ? null : verdict);
+        // Rating moves on to the next picture, so a set goes quickly.
+        if (verdict !== "clear" && preview.images.length > 1 && reviewMode !== "grid") {
+          navigateImage(1);
+        }
+        return;
+      }
+      if (key === "g" && preview.images.length > 1) {
+        event.preventDefault();
+        event.stopPropagation();
+        setReviewMode((mode) => (mode === "grid" ? "single" : "grid"));
+        return;
+      }
+      if (key === "c" && preview.images.length > 1) {
+        event.preventDefault();
+        event.stopPropagation();
+        setPinned(index);
+        setReviewMode("compare");
+        return;
+      }
     }
     if (preview.images.length <= 1) return;
     if (event.key === "ArrowLeft") {
@@ -334,6 +374,21 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
             <ChevronLeftIcon className="size-5" />
           </Button>
         )}
+        <div className="relative z-10 flex max-h-full flex-col items-center [--media-height:min(calc((100vh-var(--native-titlebar-height,0px))*0.72),calc(100vh-var(--native-titlebar-height,0px)-270px))]">
+        {reviewMode === "grid" && !isVideo ? (
+          <ReviewGrid
+            items={preview.images}
+            index={index}
+            onPick={(picked) => {
+              setImageOffset(picked - preview.index);
+              setReviewMode("single");
+            }}
+          />
+        ) : (
+        <div className="flex items-start justify-center gap-3">
+        {reviewMode === "compare" && pinned !== null && preview.images[pinned] ? (
+          <ComparePane item={preview.images[pinned]} />
+        ) : null}
         <MediaActions source={actionsSource} showTooltip={false}>
           <div className="relative isolate z-10 flex max-h-full max-w-[var(--media-width)] flex-col items-center">
             {item.type === "video" ? (
@@ -358,6 +413,8 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
               <ZoomableImage
                 ref={zoomableImageRef}
                 key={`${index}:${item.src}`}
+                reserveHeight={item.type ? 0 : preview.images.length > 1 && reviewMode === "single" ? 130 : 80}
+                widthShare={reviewMode === "compare" && pinned !== null ? 0.5 : 1}
                 src={item.src}
                 name={item.name}
                 mimeType={itemMimeType(item)}
@@ -450,6 +507,23 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
             </div>
           </div>
         </MediaActions>
+        </div>
+        )}
+        {!isVideo ? (
+          <ReviewBar
+            items={preview.images}
+            index={index}
+            mode={reviewMode}
+            setMode={setReviewMode}
+            pinned={pinned}
+            setPinned={setPinned}
+            onJump={(picked) => setImageOffset(picked - preview.index)}
+            onRated={() => {
+              if (preview.images.length > 1 && reviewMode !== "grid") navigateImage(1);
+            }}
+          />
+        ) : null}
+        </div>
         {preview.images.length > 1 && (
           <Button
             type="button"
