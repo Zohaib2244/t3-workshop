@@ -39,6 +39,7 @@ import {
   usePanelAnimationSettings,
   usePanelNavigationSuppression,
 } from "../panelAnimations";
+import { ArcSidebar } from "../workshop/ArcSidebar";
 import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import ThreadSidebar from "./Sidebar";
@@ -508,6 +509,7 @@ export function AppSidebarLayout({
             </Sidebar>
           </>
         ) : null}
+        <ArcSidebar />
         {children}
         <BackgroundThreadAnnouncer />
         <SidebarControl showSidebar={showSidebar} />

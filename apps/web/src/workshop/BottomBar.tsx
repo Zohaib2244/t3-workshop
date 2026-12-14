@@ -48,7 +48,7 @@ export function BottomBar() {
   const set = useWorkshop((state) => state.set);
   const bridge = useDockBridge();
   const { h, room } = useBottomHeight();
-  const mine = git || video;
+  const mine = git;
   const open = mine || bridge.t3Open;
 
   useEffect(() => {
@@ -59,16 +59,22 @@ export function BottomBar() {
     if (bridge.t3Open) bridge.closePanel();
   };
   const openMine = (key: "gitOpen" | "dockOpen") => {
-    const was = key === "gitOpen" ? git : video;
-    set({ gitOpen: false, dockOpen: false, [key]: !was });
-    if (!was) closeT3();
+    if (key === "dockOpen") {
+      // The video slot is its own card above the chat; it never competes with the panel.
+      set({ dockOpen: !video });
+      return;
+    }
+    set({ gitOpen: !git });
+    if (!git) closeT3();
   };
   const openT3 = (action: () => void) => {
-    set({ gitOpen: false, dockOpen: false });
+    set({ gitOpen: false });
+    // The terminal is a tab here, never T3's own drawer on top of the panel.
+    if (bridge.terminalOpen) bridge.toggleTerminal();
     action();
   };
   const closeAll = () => {
-    set({ gitOpen: false, dockOpen: false, bottomMax: false });
+    set({ gitOpen: false, bottomMax: false });
     closeT3();
   };
 
@@ -81,11 +87,13 @@ export function BottomBar() {
     const up = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
       document.body.classList.remove("ws-resizing");
     };
     document.body.classList.add("ws-resizing");
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
   };
 
   const tab = (
@@ -116,7 +124,7 @@ export function BottomBar() {
         data-open={mine ? "" : undefined}
         style={{ height: mine ? h : 0 }}
       />
-      <div className="ws-bar no-drag" style={{ height: BAR }}>
+      <div className="ws-bar no-drag" data-joined={open ? "" : undefined} style={{ height: BAR }}>
         {open ? (
           <div
             className="ws-grip"
@@ -131,7 +139,7 @@ export function BottomBar() {
         {tab("Files", FilesIcon, false, () => openT3(bridge.addFiles), !bridge.filesAvailable)}
         {tab("Changes", GitCompareIcon, false, () => openT3(bridge.addDiff), !bridge.diffAvailable)}
         {tab("Browser", GlobeIcon, false, () => openT3(bridge.addBrowser), !bridge.browserAvailable)}
-        {tab("Terminal", TerminalIcon, bridge.terminalOpen, bridge.toggleTerminal, !bridge.terminalAvailable)}
+        {tab("Terminal", TerminalIcon, false, () => openT3(bridge.addTerminal), !bridge.terminalAvailable)}
         {tab("Video", TvMinimalPlayIcon, video, () => openMine("dockOpen"))}
         <span className="flex-1" />
         {open ? (

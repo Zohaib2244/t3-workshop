@@ -73,7 +73,7 @@ git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { printf '\\n@@NOREPO\\n'
 printf '\\n@@ROOT\\n'; git rev-parse --show-toplevel
 printf '\\n@@GITDIR\\n'; git rev-parse --git-dir
 printf '\\n@@STATUS\\n'; GIT_OPTIONAL_LOCKS=0 git -c core.quotepath=off status --porcelain=v2 --branch -z --untracked-files=all
-printf '\\n@@LOG\\n'; git log --all --topo-order -n ${limit} --format='%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%D%x1f%s%x1e' 2>/dev/null
+printf '\\n@@LOG\\n'; git log --branches --remotes --tags HEAD --topo-order -n ${limit} --format='%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%D%x1f%s%x1e' 2>/dev/null
 printf '\\n@@REFS\\n'; git for-each-ref --format='%(refname)%1f%(objectname)%1f%(*objectname)%1f%(upstream:short)%1f%(upstream:track)%1e' refs/heads refs/remotes refs/tags
 printf '\\n@@STASH\\n'; git stash list --format='%gd%x1f%s%x1f%at%x1e'
 printf '\\n@@REMOTES\\n'; git remote

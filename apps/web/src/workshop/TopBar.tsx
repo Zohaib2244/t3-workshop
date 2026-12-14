@@ -7,7 +7,6 @@ import {
   MessageSquareIcon,
   MoonIcon,
   TvMinimalPlayIcon,
-  UserRoundIcon,
 } from "lucide-react";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 
@@ -16,7 +15,6 @@ import { Popover, PopoverPopup, PopoverTrigger } from "../components/ui/popover"
 import { useNewThreadHandler } from "../hooks/useHandleNewThread";
 import { useProjects } from "../state/entities";
 import { buildThreadRouteParams } from "../threadRoutes";
-import { AccountsPanel } from "./AccountsPanel";
 import { Look } from "./Look";
 import { useWorkshop } from "./store";
 import { useAttention } from "./useAttention";
@@ -25,7 +23,6 @@ import { useAttention } from "./useAttention";
 export function TopTabs() {
   const gitOpen = useWorkshop((state) => state.gitOpen);
   const set = useWorkshop((state) => state.set);
-  const [accounts, setAccounts] = useState(false);
   return (
     <div className="ws-tabs-top no-drag">
       <SidebarTrigger className="ws-trigger" aria-label="Toggle sidebar" />
@@ -42,10 +39,6 @@ export function TopTabs() {
       >
         <GitBranchIcon />
       </button>
-      <button type="button" aria-label="Accounts" title="Accounts" onClick={() => setAccounts(true)}>
-        <UserRoundIcon />
-      </button>
-      <AccountsPanel open={accounts} onClose={() => setAccounts(false)} />
     </div>
   );
 }

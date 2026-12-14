@@ -21,7 +21,7 @@ function useHost(id: string): HTMLElement | null {
 
 export function Dock() {
   const { dockOpen, set } = useWorkshop();
-  const host = useHost("ws-bottom");
+  const host = useHost("ws-video");
   if (!dockOpen || !host) return null;
   return createPortal(
     <div className="ws-dock">

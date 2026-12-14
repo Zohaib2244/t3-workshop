@@ -20,7 +20,10 @@ export interface RoomFraming {
 }
 
 export type LightMode = "off" | "auto" | "day" | "night" | "late";
-export type PanelStyle = "glass" | "clear" | "solid";
+export type PanelStyle = "glass" | "frosted" | "clear" | "solid";
+export type SectionTint = "theme" | "icon";
+export const EFFECTS = ["rain", "snow", "fireflies", "dust", "embers", "stars", "fog", "rays"] as const;
+export type EffectId = (typeof EFFECTS)[number];
 export type DockSize = "S" | "M" | "L";
 
 /** What the user decided about one subscription; anything left out falls back to T3's own. */
@@ -34,6 +37,8 @@ export interface OwnRoom {
   id: string;
   name: string;
   src: string;
+  /** A night version of the same picture; the two cross-fade through the day. */
+  night?: string;
 }
 
 interface WorkshopState {
@@ -43,6 +48,14 @@ interface WorkshopState {
   framing: Record<string, Partial<RoomFraming>>;
   own: OwnRoom[];
   machineCodes: Record<string, string>;
+  /** Moving details laid over any wallpaper, per room. */
+  effects: Record<string, EffectId[]>;
+  fxAmount: number;
+  /** 0 off, 1 subtle, 2 strong: the picture drifts with the pointer. */
+  parallax: 0 | 1 | 2;
+  /** Scrub the clock for the day–night cycle; null follows the real time. */
+  hourOverride: number | null;
+  sectionTint: SectionTint;
   dockOpen: boolean;
   dockSize: DockSize;
   dockTop: boolean;
@@ -76,6 +89,11 @@ export const useWorkshop = create<WorkshopState>()(
       framing: {},
       own: [],
       machineCodes: {},
+      effects: {},
+      fxAmount: 0.6,
+      parallax: 1,
+      hourOverride: null,
+      sectionTint: "theme",
       dockOpen: false,
       dockSize: "M",
       dockTop: true,

@@ -5,6 +5,8 @@ export interface Room {
   name: string;
   /** Set for single paintings; the workshop blends four by the hour. */
   src: string | null;
+  /** A night version of the picture, for own wallpapers. */
+  night?: string | null;
   framing: RoomFraming;
   /** Painted-in details that move (snow, fire, screen). */
   fx?: "cabin";
@@ -161,6 +163,7 @@ export const ownRoom = (own: OwnRoom): Room => ({
   id: own.id,
   name: own.name,
   src: own.src,
+  night: own.night ?? null,
   framing: { ...base, zoom: 1, x: 0.5, y: 0.5 },
 });
 

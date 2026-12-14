@@ -1,5 +1,6 @@
 import { applyPalette, paletteFromImage } from "./palette";
 import { createCabinFx } from "./cabinFx";
+import { createEffects } from "./fx";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useTheme } from "../hooks/useTheme";
@@ -49,7 +50,8 @@ export function RoomLayer() {
 
   const realHour = now.getHours() + now.getMinutes() / 60;
   const hour =
-    state.light === "day" ? 13 : state.light === "night" || state.light === "late" ? 22 : realHour;
+    state.hourOverride ??
+    (state.light === "day" ? 13 : state.light === "night" || state.light === "late" ? 22 : realHour);
   const dark = hour < 7 || hour >= 18;
   // The workshop is a dark room at every hour; the hour changes the painting, not the panels.
   const wantedMode = state.light === "off" ? null : "dark";
@@ -115,6 +117,68 @@ export function RoomLayer() {
     x: framing.flip ? 1 - point[0] : point[0],
     y: point[1],
   });
+
+  const par = useRef<HTMLDivElement>(null);
+  const fxCanvas = useRef<HTMLCanvasElement>(null);
+  const liveFx = useRef({ active: state.effects[room.id] ?? [], amount: state.fxAmount });
+  useEffect(() => {
+    liveFx.current = { active: state.effects[room.id] ?? [], amount: state.fxAmount };
+  });
+
+  // The picture drifts a little against the pointer, and the effects drift further: depth.
+  useEffect(() => {
+    if (state.parallax === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (par.current) par.current.style.transform = "";
+      if (fxCanvas.current) fxCanvas.current.style.transform = "";
+      return;
+    }
+    const reach = state.parallax === 2 ? 34 : 14;
+    const goal = { x: 0, y: 0 };
+    const now = { x: 0, y: 0 };
+    const move = (event: PointerEvent) => {
+      goal.x = (event.clientX / window.innerWidth - 0.5) * 2;
+      goal.y = (event.clientY / window.innerHeight - 0.5) * 2;
+    };
+    let raf = 0;
+    const tick = () => {
+      now.x += (goal.x - now.x) * 0.06;
+      now.y += (goal.y - now.y) * 0.06;
+      if (par.current)
+        par.current.style.transform = `translate3d(${-now.x * reach}px, ${-now.y * reach * 0.7}px, 0) scale(${1 + reach / 500})`;
+      if (fxCanvas.current)
+        fxCanvas.current.style.transform = `translate3d(${now.x * reach * 0.8}px, ${now.y * reach * 0.5}px, 0)`;
+      raf = requestAnimationFrame(tick);
+    };
+    window.addEventListener("pointermove", move);
+    raf = requestAnimationFrame(tick);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      cancelAnimationFrame(raf);
+    };
+  }, [state.parallax]);
+
+  useEffect(() => {
+    const context = fxCanvas.current?.getContext("2d");
+    if (!context || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const draw = createEffects();
+    let frame = 0;
+    let had = false;
+    const timer = window.setInterval(() => {
+      const { active, amount } = liveFx.current;
+      if (active.length === 0) {
+        if (had) context.clearRect(0, 0, context.canvas.width, context.canvas.height);
+        had = false;
+        return;
+      }
+      if (document.hidden) return;
+      had = true;
+      frame += 1;
+      const accent =
+        getComputedStyle(document.documentElement).getPropertyValue("--ws-accent").trim() || "#ffd9a0";
+      draw(context, frame, active, amount, accent);
+    }, 40);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const canvas = useRef<HTMLCanvasElement>(null);
   const live = useRef({
@@ -182,6 +246,7 @@ export function RoomLayer() {
 
   return (
     <div className="ws-room" aria-hidden>
+      <div className="ws-par" ref={par}>
       {framing.fitHeight && room.src ? (
         <img className="ws-room-fill" src={room.src} alt="" />
       ) : null}
@@ -218,7 +283,10 @@ export function RoomLayer() {
             }
           />
         )}
-        {room.src !== null && framing.tint ? (
+        {room.src !== null && room.night ? (
+          <img src={room.night} alt="" style={{ ...imageStyle, opacity: opacity("night") }} />
+        ) : null}
+        {room.src !== null && framing.tint && !room.night ? (
           <div
             className="ws-tint"
             style={{ background: `rgb(${tint[0]},${tint[1]},${tint[2]})`, opacity: tint[3] }}
@@ -236,6 +304,8 @@ export function RoomLayer() {
         ) : null}
         <canvas ref={canvas} width={470} height={canvasHeight} />
       </div>
+      </div>
+      <canvas ref={fxCanvas} className="ws-fx" width={viewport.w} height={viewport.h} />
     </div>
   );
 }

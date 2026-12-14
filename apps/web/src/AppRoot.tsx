@@ -7,6 +7,7 @@ import { AppAtomRegistryProvider } from "./rpc/atomRegistry";
 import type { AppRouter } from "./router";
 import { Dock } from "./workshop/Dock";
 import { RoomLayer } from "./workshop/RoomLayer";
+import { SectionTinter } from "./workshop/SectionTinter";
 
 // Keep webviews outside the router but inside its atom registry so route changes preserve them.
 export function AppRoot({ router }: { readonly router: AppRouter }) {
@@ -14,6 +15,7 @@ export function AppRoot({ router }: { readonly router: AppRouter }) {
     <I18nProvider>
       <AppAtomRegistryProvider>
         <RoomLayer />
+        <SectionTinter />
         <div className="ws-shell">
           <div id="ws-dock-wide" />
           <div className="ws-app">
