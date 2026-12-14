@@ -1,7 +1,9 @@
 import { type ProviderDriverKind, type ProviderInstanceId } from "@t3tools/contracts";
+import type { ServerProviderUsageWindow } from "@t3tools/contracts";
+import { LimitMeter } from "../../workshop/PickerLimits";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
-import { CheckIcon, StarIcon } from "lucide-react";
+import { CheckIcon, PinIcon } from "lucide-react";
 import { getDisplayModelName } from "./providerIconUtils";
 import { ComboboxItem } from "../ui/combobox";
 import { Button } from "../ui/button";
@@ -34,6 +36,8 @@ export const ModelListRow = memo(function ModelListRow(props: {
   jumpLabel?: string | null;
   disabledReason?: string | null;
   onToggleFavorite: (instanceId: ProviderInstanceId, slug: string) => void;
+  limitWindows?: ReadonlyArray<ServerProviderUsageWindow> | undefined;
+  onHover?: (instanceId: ProviderInstanceId) => void;
 }) {
   const gt = useGT();
   const model = {
@@ -47,6 +51,7 @@ export const ModelListRow = memo(function ModelListRow(props: {
       hideIndicator
       selectedFill={false}
       index={props.index}
+      onPointerEnter={() => props.onHover?.(props.instanceId)}
       value={modelPickerModelKey(props.instanceId, props.slug)}
       disabled={Boolean(props.disabledReason)}
       className={cn(
@@ -103,6 +108,7 @@ export const ModelListRow = memo(function ModelListRow(props: {
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
+        <LimitMeter windows={props.limitWindows} color={props.providerAccentColor} />
         <SharedTooltipTrigger
           render={
             <Button
@@ -118,7 +124,7 @@ export const ModelListRow = memo(function ModelListRow(props: {
               disabled={Boolean(props.disabledReason)}
               aria-label={props.isFavorite ? gt`Remove from favorites` : gt`Add to favorites`}
             >
-              <StarIcon
+              <PinIcon
                 className={cn(
                   "size-3.5 sm:size-3",
                   props.isFavorite && "fill-current text-warning",

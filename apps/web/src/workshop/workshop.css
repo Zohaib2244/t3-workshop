@@ -1,0 +1,1056 @@
+.ws-room {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #2a211c;
+  pointer-events: none;
+}
+.ws-scene {
+  position: absolute;
+}
+.ws-scene img,
+.ws-scene canvas,
+.ws-tint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.ws-scene img {
+  transition: opacity 1.2s linear;
+}
+.ws-tint {
+  mix-blend-mode: multiply;
+}
+.ws-glow {
+  position: absolute;
+  width: 60%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(#ffd08a55, #0000 62%);
+  mix-blend-mode: screen;
+}
+.ws-glow-ask {
+  background: radial-gradient(#ffb020cc, #0000 65%);
+  animation: ws-call 1.6s ease-in-out infinite alternate;
+}
+@keyframes ws-call {
+  to {
+    opacity: 0.25;
+  }
+}
+
+/* The app sits on the painting. Panels are the theme's own colours, made see-through. */
+:root[data-ws] {
+  --ws-panel: 66%;
+  --ws-blur: 8px;
+  --ws-main-panel: 40%;
+  --ws-main-blur: 2px;
+}
+/* By day the theme's own white would sit on the painting like fog: use warm paper instead. */
+:root[data-ws]:not(.dark) {
+  --background: #f3e3cb;
+  --sidebar: #eed9bd;
+  --card: #f8ecd9;
+  --popover: #f8ecd9;
+}
+:root[data-ws-panels="clear"] {
+  --ws-panel: 50%;
+  --ws-blur: 2px;
+  --ws-main-panel: 36%;
+  --ws-main-blur: 0px;
+}
+:root[data-ws-panels="solid"] {
+  --ws-panel: 97%;
+  --ws-blur: 0px;
+  --ws-main-panel: 97%;
+  --ws-main-blur: 0px;
+}
+:root[data-ws],
+:root[data-ws] body,
+:root[data-ws] #root {
+  background: transparent !important;
+}
+:root[data-ws] [data-slot="sidebar-inner"] {
+  background: color-mix(in srgb, var(--sidebar) var(--ws-panel), transparent);
+  backdrop-filter: blur(var(--ws-blur));
+}
+:root[data-ws] [data-slot="sidebar-inset"] {
+  background: color-mix(in srgb, var(--background) var(--ws-main-panel), transparent);
+  backdrop-filter: blur(var(--ws-main-blur));
+}
+:root[data-ws]:not(.dark) [data-slot="sidebar-inner"] {
+  background: color-mix(in srgb, #eed9bd var(--ws-panel), transparent);
+}
+:root[data-ws] .ws-through {
+  background: transparent;
+}
+
+/* Thread rows as tickets: the machine on the stub, the status on the right. */
+:root[data-ws] .ws-row {
+  padding-left: 2.1rem;
+  background-color: color-mix(in srgb, var(--card) var(--ws-panel), transparent);
+  box-shadow: 0 2px 0 #0003;
+  transition: transform 0.15s;
+}
+:root[data-ws] .ws-row:hover {
+  transform: translateY(-1px);
+}
+:root[data-ws] .ws-row[aria-current] {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.ws-stub {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 2px dashed var(--border);
+  background: color-mix(in srgb, var(--ws-env) 24%, transparent);
+  color: color-mix(in srgb, var(--ws-env) 70%, var(--foreground));
+  font:
+    800 9px ui-monospace,
+    monospace;
+  pointer-events: none;
+}
+.ws-account {
+  flex: none;
+  max-width: 6.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--ws-account, var(--muted-foreground)) 65%, var(--foreground));
+}
+
+/* Limits, as LED tape. */
+.ws-limits {
+  border: 1px solid var(--sidebar-border);
+  border-radius: 10px;
+  padding: 6px 8px;
+  background: #120f0de8;
+  color: #f3e9d6;
+}
+.ws-limit + .ws-limit {
+  margin-top: 6px;
+}
+.ws-limit-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ws-limit-head span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--c);
+}
+.ws-limit-head small {
+  font:
+    500 9.5px ui-monospace,
+    monospace;
+  color: #a99c88;
+}
+.ws-leds {
+  display: flex;
+  gap: 1.5px;
+  margin-top: 2px;
+}
+.ws-leds i {
+  flex: 1;
+  height: 7px;
+  border-radius: 1px;
+  background: #ffffff1c;
+}
+.ws-leds i[data-on] {
+  background: var(--c);
+  box-shadow: 0 0 4px var(--c);
+}
+.ws-week {
+  height: 2px;
+  margin-top: 1.5px;
+  background: #ffffff1c;
+}
+.ws-week i {
+  display: block;
+  height: 100%;
+  background: var(--c);
+}
+
+.ws-clock {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+}
+.ws-clock b {
+  font:
+    800 19px ui-monospace,
+    monospace;
+  color: var(--primary);
+}
+.ws-clock span {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--muted-foreground);
+}
+
+.ws-dock {
+  flex: none;
+  padding: 6px;
+  background: color-mix(in srgb, var(--card) var(--ws-panel, 100%), transparent);
+}
+.ws-slot {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  border: 2px dashed var(--primary);
+  border-radius: 10px;
+  background: #0d0b0a;
+  color: #d9cdb8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 12px;
+}
+.ws-slot iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-glow-ask {
+    animation: none;
+  }
+}
+
+/* The shell lets the wide video slot take its own band of the window. */
+.ws-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: clip;
+}
+.ws-shell > #ws-dock-wide {
+  flex: none;
+}
+.ws-app {
+  position: relative;
+  order: 1;
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
+}
+
+.ws-app [data-slot="sidebar-container"] {
+  position: absolute;
+  height: 100%;
+}
+.ws-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.ws-main > #ws-dock-main,
+.ws-main > #ws-dock-side {
+  flex: none;
+}
+.ws-main > [data-slot="sidebar-inset"] {
+  flex: 1;
+  height: auto !important;
+  min-height: 0 !important;
+}
+#ws-dock-main {
+  order: 99;
+}
+#ws-dock-main:has([data-top]) {
+  order: -1;
+}
+#ws-dock-wide {
+  order: 2;
+}
+#ws-dock-wide:has([data-top]) {
+  order: 0;
+}
+
+/* ---- Git panel ---- */
+.ws-main {
+  padding-right: var(--ws-git-w, 0px);
+  box-sizing: border-box;
+}
+.ws-git {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-left: 1px solid var(--border);
+  background: color-mix(in srgb, var(--background) 93%, transparent);
+  backdrop-filter: blur(14px);
+  font-size: 12px;
+}
+.ws-git[data-wide] {
+  border-left: 0;
+}
+.ws-git-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.ws-pick {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 14rem;
+  padding: 3px 7px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  font-weight: 600;
+}
+.ws-pick:hover {
+  border-color: var(--primary);
+}
+.ws-opt {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  text-align: left;
+  font-size: 12px;
+}
+.ws-opt:hover:not(:disabled) {
+  background: var(--accent);
+}
+.ws-opt[data-on] {
+  color: var(--primary);
+  font-weight: 700;
+}
+.ws-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 15px;
+  color: var(--muted-foreground);
+}
+.ws-chip[data-warn] {
+  background: color-mix(in srgb, var(--warning, #e8a33d) 24%, transparent);
+  color: var(--warning-foreground, #e8a33d);
+}
+.ws-count {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 12%, transparent);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 15px;
+  color: var(--muted-foreground);
+}
+.ws-tabs {
+  display: flex;
+  flex: none;
+  border-bottom: 1px solid var(--border);
+}
+.ws-tabs button {
+  flex: 1;
+  padding: 6px 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  border-bottom: 2px solid transparent;
+}
+.ws-tabs button[aria-selected="true"] {
+  color: var(--foreground);
+  border-bottom-color: var(--primary);
+}
+.ws-back {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.ws-back:hover {
+  color: var(--foreground);
+}
+.ws-git-wide {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: 220px minmax(0, 1fr) 420px;
+}
+.ws-col {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  flex-direction: column;
+}
+.ws-col + .ws-col {
+  border-left: 1px solid var(--border);
+}
+
+.ws-section-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 8px;
+  background: color-mix(in srgb, var(--background) 92%, transparent);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.ws-section[data-warn] .ws-section-head {
+  color: var(--warning-foreground, #e8a33d);
+}
+.ws-file {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  padding-right: 4px;
+}
+.ws-file:hover,
+.ws-file[data-current] {
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+.ws-file[data-warn] {
+  background: color-mix(in srgb, var(--warning, #e8a33d) 8%, transparent);
+}
+.ws-file-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 0;
+  text-align: left;
+}
+.ws-file-actions {
+  display: none;
+  flex: none;
+}
+.ws-file:hover .ws-file-actions {
+  display: flex;
+}
+.ws-letter {
+  display: inline-grid;
+  width: 14px;
+  flex: none;
+  place-items: center;
+  font: 800 10px ui-monospace, monospace;
+  color: var(--muted-foreground);
+}
+.ws-letter[data-l="M"] {
+  color: #e8a33d;
+}
+.ws-letter[data-l="A"],
+.ws-letter[data-l="?"] {
+  color: #7bc67a;
+}
+.ws-letter[data-l="D"],
+.ws-letter[data-l="U"] {
+  color: #e0675a;
+}
+.ws-letter[data-l="R"] {
+  color: #8f9ee8;
+}
+
+.ws-commitbox {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.ws-commitbox textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 44px;
+  padding: 5px 7px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  font-size: 12px;
+  outline: none;
+}
+.ws-commitbox textarea:focus {
+  border-color: var(--primary);
+}
+.ws-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--warning, #e8a33d) 16%, transparent);
+  font-size: 11.5px;
+}
+
+.ws-commit {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 4px;
+  padding-right: 8px;
+  text-align: left;
+}
+.ws-commit:hover {
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+.ws-commit[data-active] {
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+}
+.ws-commit-subject {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+}
+.ws-commit-meta {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  font-size: 10.5px;
+  color: var(--muted-foreground);
+}
+.ws-commit-meta > :first-child {
+  max-width: 7rem;
+}
+.ws-git:not([data-wide]) .ws-commit-meta > :first-child,
+.ws-git:not([data-wide]) .ws-commit-meta > :last-child {
+  display: none;
+}
+.ws-ref {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+}
+.ws-ref[data-kind="head"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.ws-ref[data-kind="branch"] {
+  color: #4fb3a9;
+}
+.ws-ref[data-kind="remote"] {
+  color: #8f9ee8;
+  opacity: 0.85;
+}
+.ws-ref[data-kind="tag"] {
+  color: #e8a33d;
+}
+
+.ws-diff {
+  margin: 0;
+  padding: 6px 0;
+  font:
+    11px/1.45 ui-monospace,
+    monospace;
+  white-space: pre;
+  overflow-x: auto;
+}
+.ws-diff div {
+  padding: 0 10px;
+  min-width: max-content;
+}
+.ws-diff [data-k="add"] {
+  background: #4caf5030;
+}
+.ws-diff [data-k="del"] {
+  background: #e0675a30;
+}
+.ws-diff [data-k="hunk"] {
+  color: #8f9ee8;
+  background: #8f9ee812;
+}
+.ws-diff [data-k="head"] {
+  color: var(--muted-foreground);
+  font-weight: 700;
+}
+
+.ws-log {
+  flex: none;
+  padding: 6px 10px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+}
+.ws-log[data-ok="yes"] {
+  border-top-color: #4caf50;
+}
+.ws-log[data-ok="no"] {
+  border-top-color: #e0675a;
+  background: #e0675a14;
+}
+.ws-log pre {
+  max-height: 7.5rem;
+  margin: 4px 0 0;
+  overflow: auto;
+  font:
+    10.5px/1.4 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--muted-foreground);
+}
+
+/* The top bar: a warm wash with a faint dot grid, where the clock lives. */
+.ws-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--primary) 26%, transparent) 1px, transparent 1.4px) 0 0 / 10px 10px,
+    linear-gradient(180deg, color-mix(in srgb, var(--primary) 16%, transparent), transparent);
+  mask-image: linear-gradient(180deg, #000 30%, transparent);
+}
+
+/* Accounts panel */
+.ws-acct {
+  border: 1px solid color-mix(in srgb, var(--c) 45%, var(--border));
+  border-left: 4px solid var(--c);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: color-mix(in srgb, var(--c) 6%, transparent);
+}
+.ws-acct-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-size: 15px;
+  color: var(--c);
+}
+.ws-acct-name {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px dashed var(--border);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--c);
+  outline: none;
+}
+.ws-acct-name:focus {
+  border-bottom-color: var(--c);
+}
+.ws-acct-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+.ws-acct-row > button:not(.ws-swatch) {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-size: 13px;
+}
+.ws-acct-row > button[data-on] {
+  border-color: var(--c);
+}
+.ws-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+}
+.ws-swatch[data-on] {
+  border-color: var(--foreground);
+}
+.ws-swatch-input {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ws-acct-merge {
+  font-size: 11px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  padding: 1px 4px;
+  color: var(--foreground);
+}
+.ws-suggest {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px dashed var(--primary);
+  border-radius: 10px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+.ws-limit-glyph {
+  margin-right: 4px;
+}
+.ws-limits-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+  padding: 0 2px;
+}
+.ws-limits-bar button {
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+}
+.ws-limits-bar button[data-hot] {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.ws-account svg {
+  display: inline;
+  vertical-align: -2px;
+}
+
+/* ===== Workshop look: a dark warm room, the app as floating cards ===== */
+:root[data-ws].dark,
+:root[data-ws].dark [data-app-sidebar] {
+  --background: #1b1411;
+  --foreground: #f4e9df;
+  --card: #261c16;
+  --card-foreground: #f4e9df;
+  --popover: #2a1f19;
+  --popover-foreground: #f4e9df;
+  --primary: #ff7a3d;
+  --primary-foreground: #fff;
+  --ring: #ff7a3d;
+  --accent: #ffffff0f;
+  --accent-foreground: #f4e9df;
+  --muted: #ffffff0a;
+  --muted-foreground: #b4a294;
+  --secondary-label: #a8968a;
+  --border: #ffffff17;
+  --input: #ffffff1f;
+  --message-surface: #3a2a21;
+  --sidebar: #1d1612;
+  --sidebar-foreground: #f4e9df;
+  --sidebar-muted-foreground: #b4a294;
+  --sidebar-border: #ffffff17;
+  --sidebar-row-hover: #ffffff0d;
+  --sidebar-row-active: #ffffff12;
+  --sidebar-row-selected: #ffffff0f;
+  --sidebar-stage-fade: transparent;
+}
+:root[data-ws].dark {
+  --ws-panel: 82%;
+  --ws-blur: 12px;
+  --ws-main-panel: 0%;
+  --ws-main-blur: 0px;
+}
+
+/* Floating cards with the room around them. */
+:root[data-ws] .ws-app [data-slot="sidebar-container"] {
+  padding: 10px 0 10px 10px;
+}
+:root[data-ws] [data-slot="sidebar-inner"] {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px #0008;
+}
+:root[data-ws].dark [data-slot="sidebar-inner"] {
+  background: color-mix(in srgb, #1d1612 var(--ws-panel), transparent);
+}
+:root[data-ws] [data-slot="sidebar-inset"] {
+  background: transparent;
+  backdrop-filter: none;
+}
+:root[data-ws] [data-slot="sidebar-container"] [data-slot="sidebar-rail"],
+:root[data-ws] [data-slot="sidebar-container"] {
+  border: 0 !important;
+}
+
+/* Clock row: orange digital time, the plus on the right. */
+.ws-clock b {
+  font:
+    800 24px "SF Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+  text-shadow:
+    0 0 10px color-mix(in srgb, var(--primary) 55%, transparent),
+    0 0 2px var(--primary);
+}
+.ws-head-new {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 40%, transparent);
+}
+.ws-head-new svg {
+  width: 17px;
+  height: 17px;
+}
+.ws-head::before {
+  display: none;
+}
+
+/* Machine chips under the clock. */
+.ws-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 2px 10px 8px;
+}
+.ws-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  min-width: 30px;
+  justify-content: center;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #ffffff08;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+.ws-chips button svg {
+  width: 14px;
+  height: 14px;
+}
+.ws-chips button i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+.ws-chips button[data-on] {
+  border-color: var(--primary);
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+}
+
+/* Top bar: tabs on the left, alerts and tools on the right. */
+.ws-tabs-top,
+.ws-tools-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+}
+.ws-tools-top {
+  margin-left: auto;
+}
+.ws-tabs-top button,
+.ws-tools-top > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  min-width: 32px;
+  justify-content: center;
+  padding: 0 9px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.ws-tabs-top svg,
+.ws-tools-top svg {
+  width: 15px;
+  height: 15px;
+}
+.ws-tabs-top button[data-on],
+.ws-tools-top > button[data-on] {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, var(--card));
+}
+.ws-tools-top .ws-alerts {
+  border-color: transparent;
+  background: #f5b82e;
+  color: #2a1a05;
+  font-weight: 800;
+  border-radius: 999px;
+}
+.ws-room-fill {
+  position: absolute;
+  inset: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  max-width: none;
+  object-fit: cover;
+  filter: blur(30px) brightness(0.38) saturate(0.8);
+}
+.ws-limit-head span:first-child {
+  display: inline-flex;
+  align-items: center;
+}
+:root[data-ws] .ws-topbar {
+  padding: 5px 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 28px #0007;
+}
+:root[data-ws] .ws-scene[data-fit] {
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+:root[data-ws] .ws-tools-top {
+  margin-right: 84px;
+}
+:root[data-ws].dark {
+  --message-action: #ff7a3d !important;
+  --message-action-hover: #ff8d57 !important;
+  --message-action-foreground: #fff;
+}
+/* Rows a little tighter, like tickets in a rack. */
+:root[data-ws] .ws-row {
+  border-radius: 12px;
+}
+/* T3's blue blueprint pattern has no place in the room. */
+:root[data-ws] [data-stage-art] {
+  display: none;
+}
+:root[data-ws] button[type="submit"].isolate.bg-transparent {
+  background: var(--primary) !important;
+}
+
+/* ===== Thread tickets: machine square | title + account | status ===== */
+:root[data-ws] .ws-row {
+  padding-left: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, #2a201a 88%, transparent) !important;
+  box-shadow: 0 2px 8px #0005;
+}
+:root[data-ws] .ws-row:hover {
+  background: color-mix(in srgb, #33271f 92%, transparent) !important;
+}
+:root[data-ws] .ws-row[aria-current] {
+  outline: 1.5px solid var(--primary);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent),
+    0 2px 8px #0005;
+}
+:root[data-ws] .ws-row .ws-stub {
+  inset: 7px auto 7px 7px;
+  width: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ws-env) 30%, #2a201a);
+  color: color-mix(in srgb, var(--ws-env) 75%, #fff);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+}
+:root[data-ws] .ws-row .ws-card {
+  height: auto !important;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 7px 64px 7px 4px;
+}
+/* The group already names the project and the square names the machine. */
+:root[data-ws] .ws-row .ws-top-tokens,
+:root[data-ws] .ws-row .ws-meta {
+  display: none !important;
+}
+:root[data-ws] .ws-row .ws-card > div:first-child:not(:has(.ws-status > span > *)) {
+  height: 0;
+}
+:root[data-ws] .ws-row .ws-card > div.mt-1 {
+  margin-top: 0;
+  height: auto;
+  font-weight: 700;
+  font-size: 13px;
+}
+:root[data-ws] .ws-row .ws-status {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: auto;
+}
+:root[data-ws] .ws-row .ws-status > span:first-child {
+  flex-direction: column;
+  gap: 2px;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+:root[data-ws] .ws-row .ws-status > span:first-child svg {
+  width: 17px;
+  height: 17px;
+}
+.ws-acct-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+.ws-acct-line .ws-account {
+  font-size: 11px;
+  max-width: 9rem;
+}

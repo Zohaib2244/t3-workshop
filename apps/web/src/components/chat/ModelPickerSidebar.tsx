@@ -2,7 +2,8 @@ import { Toolbar } from "@base-ui/react/toolbar";
 import { type ProviderInstanceId } from "@t3tools/contracts";
 import { memo, type Dispatch, type SetStateAction, useLayoutEffect, useRef, useState } from "react";
 import { msg, T, useMessages } from "gt-react";
-import { PlusIcon, StarIcon } from "lucide-react";
+import { PinIcon, PlusIcon } from "lucide-react";
+import { LimitRing } from "../../workshop/PickerLimits";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { cn } from "~/lib/utils";
@@ -99,24 +100,29 @@ const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
       type="button"
       aria-label={isUnavailable || isContextDisabled ? tooltip : props.entry.displayName}
     >
-      <ProviderInstanceIcon
-        driverKind={props.entry.driverKind}
-        displayName={props.entry.displayName}
-        accentColor={props.entry.accentColor}
-        acpRegistryAgentId={props.entry.acpRegistryAgentId}
-        acpRegistryIconUrl={props.entry.acpRegistryIconUrl}
-        showBadge={showInstanceBadge}
-        className="size-6 z-30"
-        iconClassName="size-5"
-        indicatorBackground={
-          props.hovered && !isDisabled
-            ? "var(--muted)"
-            : props.selected
-              ? "var(--background)"
-              : "color-mix(in oklab, var(--muted) 30%, transparent)"
-        }
-        {...(props.entry.accentColor ? { badgeClassName: "h-3 min-w-3 px-0.5 text-5xs" } : {})}
-      />
+      <LimitRing
+        windows={props.entry.snapshot.usageLimits?.windows}
+        color={props.entry.accentColor}
+      >
+        <ProviderInstanceIcon
+          driverKind={props.entry.driverKind}
+          displayName={props.entry.displayName}
+          accentColor={props.entry.accentColor}
+          acpRegistryAgentId={props.entry.acpRegistryAgentId}
+          acpRegistryIconUrl={props.entry.acpRegistryIconUrl}
+          showBadge={showInstanceBadge}
+          className="size-6 z-30"
+          iconClassName="size-5"
+          indicatorBackground={
+            props.hovered && !isDisabled
+              ? "var(--muted)"
+              : props.selected
+                ? "var(--background)"
+                : "color-mix(in oklab, var(--muted) 30%, transparent)"
+          }
+          {...(props.entry.accentColor ? { badgeClassName: "h-3 min-w-3 px-0.5 text-5xs" } : {})}
+        />
+      </LimitRing>
     </Toolbar.Button>
   );
 
@@ -213,7 +219,7 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
                         aria-label={m(msg("Favorites"))}
                         aria-pressed={props.selectedInstanceId === "favorites"}
                       >
-                        <StarIcon className="size-5 fill-current shrink-0" aria-hidden />
+                        <PinIcon className="size-5 shrink-0" aria-hidden />
                       </Toolbar.Button>
                     }
                   />

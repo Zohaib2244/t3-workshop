@@ -1,4 +1,6 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { LimitsRail } from "../workshop/LimitsRail";
+import { SidebarTop } from "../workshop/SidebarTop";
 import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { m } from "../i18n/messages";
 import { useSearchQueryHistoryStore } from "../searchQueryHistoryStore";
@@ -3504,6 +3506,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   return (
     <SidebarFolderDrop>
       <SidebarChromeHeader isElectron={isElectron} />
+      <SidebarTop />
       <SidebarContent
         ref={sidebarContentRef}
         className="min-h-full"
@@ -4168,6 +4171,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ) : null}
         </SidebarGroup>
       </SidebarContent>
+      <div className="flex flex-col gap-2 px-2">
+        <div id="ws-dock-side" />
+        <LimitsRail />
+      </div>
       <SidebarChromeFooter />
     </SidebarFolderDrop>
   );

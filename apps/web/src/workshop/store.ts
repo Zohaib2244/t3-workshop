@@ -1,0 +1,104 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+/** Fractions of the painting, so they follow zoom, position and mirroring. */
+export type Point = readonly [number, number];
+
+export interface RoomFraming {
+  zoom: number;
+  x: number;
+  y: number;
+  flip: boolean;
+  dim: number;
+  blur: number;
+  tint: boolean;
+  mug?: Point | undefined;
+  lamp?: Point | undefined;
+  cat?: Point | undefined;
+  /** Fit the painting's height and fill the sides with a soft copy, for tall pictures. */
+  fitHeight?: boolean | undefined;
+}
+
+export type LightMode = "off" | "auto" | "day" | "night" | "late";
+export type PanelStyle = "glass" | "clear" | "solid";
+export type DockSize = "S" | "M" | "L";
+
+/** What the user decided about one subscription; anything left out falls back to T3's own. */
+export interface AccountLook {
+  name?: string;
+  color?: string;
+  icon?: string;
+}
+
+export interface OwnRoom {
+  id: string;
+  name: string;
+  src: string;
+}
+
+interface WorkshopState {
+  light: LightMode;
+  panels: PanelStyle;
+  room: string;
+  framing: Record<string, Partial<RoomFraming>>;
+  own: OwnRoom[];
+  machineCodes: Record<string, string>;
+  dockOpen: boolean;
+  dockSize: DockSize;
+  dockTop: boolean;
+  gitOpen: boolean;
+  gitWide: boolean;
+  /** "environmentId|folder" of the repository the Git panel shows; null follows the open thread. */
+  gitTarget: string | null;
+  gitTree: boolean;
+  gitMeta: boolean;
+  /** Machines whose threads are shown; empty shows all. */
+  machineFilter: string[];
+  /** Per account key (see accounts.ts). */
+  looks: Record<string, AccountLook>;
+  /** Account key → the account it is folded into. */
+  merges: Record<string, string>;
+  /** "a|b" pairs the user said are different subscriptions. */
+  notSame: string[];
+  set: (patch: Partial<WorkshopState>) => void;
+  frame: (room: string, patch: Partial<RoomFraming>) => void;
+}
+
+export const useWorkshop = create<WorkshopState>()(
+  persist(
+    (set) => ({
+      light: "auto",
+      panels: "glass",
+      room: "cabin-fire",
+      framing: {},
+      own: [],
+      machineCodes: {},
+      dockOpen: false,
+      dockSize: "M",
+      dockTop: true,
+      gitOpen: false,
+      gitWide: false,
+      gitTarget: null,
+      gitTree: true,
+      gitMeta: true,
+      machineFilter: [],
+      looks: {},
+      merges: {},
+      notSame: [],
+      set: (patch) => set(patch),
+      frame: (room, patch) =>
+        set((state) => ({
+          framing: { ...state.framing, [room]: { ...state.framing[room], ...patch } },
+        })),
+    }),
+    {
+      name: "t3-workshop:v1",
+      version: 2,
+      // The cabin became the default room; everything else a person set up is kept.
+      migrate: (stored, version) => {
+        const state = (stored ?? {}) as Record<string, unknown>;
+        return (version < 2 ? { ...state, room: "cabin-fire" } : state) as never;
+      },
+    },
+  ),
+);
