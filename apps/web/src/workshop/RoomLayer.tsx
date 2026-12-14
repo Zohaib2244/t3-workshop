@@ -1,3 +1,4 @@
+import { applyPalette, paletteFromImage } from "./palette";
 import { createCabinFx } from "./cabinFx";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
@@ -66,6 +67,19 @@ export function RoomLayer() {
       delete root.dataset.wsPanels;
     };
   }, [state.panels, state.light]);
+
+  // The app wears the colours of whatever wallpaper is up.
+  useEffect(() => {
+    let current = true;
+    const source = room.src ?? phaseArt("night");
+    void paletteFromImage(source).then((palette) => {
+      if (current) applyPalette(palette);
+    });
+    return () => {
+      current = false;
+    };
+  }, [room.src]);
+  useEffect(() => () => applyPalette(null), []);
 
   const [viewport, setViewport] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
   useLayoutEffect(() => {
