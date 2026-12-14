@@ -1,18 +1,46 @@
-import { useEffect, useState } from "react";
+/* oxlint-disable shadcn/no-raw-colors -- a painted sky: these colours are the picture, not UI. */
+import { useSyncExternalStore } from "react";
 
+import { isElectron } from "../env";
+import { isMacPlatform } from "../lib/utils";
 import { useWorkshop } from "./store";
 import { useNow } from "./useHour";
 
-export function useFullscreen(): boolean {
-  const bridge = typeof window === "undefined" ? undefined : window.desktopBridge;
-  const [fullscreen, setFullscreen] = useState(() =>
-    typeof bridge?.getWindowFullscreenState === "function" ? bridge.getWindowFullscreenState() : false,
-  );
-  useEffect(() => {
-    if (typeof bridge?.onWindowFullscreenStateChange !== "function") return;
-    return bridge.onWindowFullscreenStateChange(setFullscreen);
-  }, [bridge]);
-  return fullscreen;
+// Asking is a blocking call into the desktop app, so the answer is kept between changes.
+let fullscreenSnapshot: boolean | null = null;
+
+function askFullscreen(): boolean {
+  const bridge = window.desktopBridge;
+  return typeof bridge?.getWindowFullscreenState === "function"
+    ? bridge.getWindowFullscreenState()
+    : false;
+}
+
+function subscribeFullscreen(onChange: () => void): () => void {
+  const bridge = window.desktopBridge;
+  if (typeof bridge?.onWindowFullscreenStateChange !== "function") return () => {};
+  const unsubscribe = bridge.onWindowFullscreenStateChange((fullscreen) => {
+    fullscreenSnapshot = fullscreen;
+    onChange();
+  });
+  // The window may have changed between the first read and this subscription.
+  fullscreenSnapshot = askFullscreen();
+  return unsubscribe;
+}
+
+function readFullscreen(): boolean {
+  fullscreenSnapshot ??= askFullscreen();
+  return fullscreenSnapshot;
+}
+
+function useFullscreen(): boolean {
+  return useSyncExternalStore(subscribeFullscreen, readFullscreen, () => false);
+}
+
+/** macOS draws its window buttons over the top-left corner, except in fullscreen. */
+export function useTrafficLights(): boolean {
+  const fullscreen = useFullscreen();
+  return isElectron && isMacPlatform(navigator.platform) && !fullscreen;
 }
 
 const SKY: ReadonlyArray<readonly [number, string, string]> = [
@@ -33,20 +61,18 @@ function sky(hour: number): readonly [string, string] {
 }
 
 /**
- * A small dial for the empty corner beside the clock (where the window buttons sit when not in
- * full screen): the sun or the moon travels around it through the day, over a sky that changes.
+ * A small dial for the corner beside the clock: the sun or the moon travels around it through the
+ * day, over a sky that changes.
  */
 export function DayDial() {
   const now = useNow();
   const override = useWorkshop((state) => state.hourOverride);
-  const fullscreen = useFullscreen();
   const hour = override ?? now.getHours() + now.getMinutes() / 60;
   const angle = ((hour - 12) / 24) * Math.PI * 2;
   const x = 16 + Math.sin(angle) * 10.5;
   const y = 16 - Math.cos(angle) * 10.5;
   const day = hour >= 6 && hour < 18.5;
   const [top, bottom] = sky(hour);
-  if (!fullscreen && window.desktopBridge) return null;
   return (
     <svg className="ws-dial" viewBox="0 0 32 32" aria-hidden>
       <defs>

@@ -3,7 +3,7 @@ import { useMessages } from "gt-react";
 
 import { hasCloudPublicConfig } from "../cloud/publicConfig";
 import { T3_CONNECT_ACCOUNT_PAGES } from "../components/clerk/T3ConnectAccountPages";
-import { DayDial, useFullscreen } from "./DayDial";
+import { DayDial, useTrafficLights } from "./DayDial";
 
 function SignedInAvatar() {
   const { isLoaded, isSignedIn } = useAuth();
@@ -39,9 +39,8 @@ function SignedInAvatar() {
  * in to T3 Connect, otherwise the small sun-and-moon dial.
  */
 export function HeadAvatar() {
-  const fullscreen = useFullscreen();
   // With the window's own buttons in this corner there is no room for either.
-  if (!fullscreen && window.desktopBridge) return null;
+  if (useTrafficLights()) return null;
   if (!hasCloudPublicConfig()) return <DayDial />;
   return <SignedInAvatar />;
 }

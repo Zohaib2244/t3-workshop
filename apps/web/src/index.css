@@ -1967,6 +1967,10 @@ code {
   --pele-critical: var(--destructive);
 }
 
+@utility no-drag {
+  -webkit-app-region: no-drag;
+}
+
 /* Window drag region (frameless titlebar) */
 .drag-region {
   -webkit-app-region: drag;

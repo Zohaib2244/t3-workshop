@@ -766,7 +766,8 @@ export default defineConfig({
       },
       {
         files: ["apps/web/src/**"],
-        rules: { "shadcn/no-unknown-classes": "error" },
+        // ws-* classes live in src/workshop/workshop.css, which Tailwind does not read.
+        rules: { "shadcn/no-unknown-classes": ["error", { allow: ["ws-*"] }] },
       },
       {
         files: ["apps/web/src/**"],
