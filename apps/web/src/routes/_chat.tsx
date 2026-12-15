@@ -1,4 +1,5 @@
 import { BottomBar } from "../workshop/BottomBar";
+import { ChatSwitchFx } from "../workshop/ChatSwitchFx";
 import { AccountSync } from "../workshop/accounts";
 import { GitPanel } from "../workshop/git/GitPanel";
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
@@ -31,6 +32,7 @@ function ChatRouteLayout() {
       )}
       {modalOpen ? <Outlet /> : null}
       <BottomBar />
+      <ChatSwitchFx />
       <GlobalVoiceInputIndicator hidden={modalOpen} />
     </div>
   );

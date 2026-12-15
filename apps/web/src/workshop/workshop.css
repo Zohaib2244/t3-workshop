@@ -2306,3 +2306,156 @@ body.ws-resizing .ws-grip::after {
     animation: none;
   }
 }
+
+/* ===== Round 12: the last stock surfaces, one shared bottom edge, and the settled list ===== */
+
+/* The video slot under the bar takes no room while empty, so the bar ends where the sidebar does. */
+:root[data-ws] #ws-video-bottom.ws-video-host:not(:has(> .ws-dock)) {
+  margin-top: 0;
+}
+
+/* Tabs tucked onto the message box (Stash, queued, plan) wear its colours. */
+:root[data-ws] [data-composer-banner-surface] {
+  --chat-composer-attached-surface: color-mix(in srgb, var(--card) 92%, var(--primary));
+}
+:root[data-ws]
+  [data-composer-banner-surface]:is(
+    [data-variant="default"],
+    [data-variant="info"],
+    [data-variant="success"]
+  ) {
+  --chat-composer-attached-outline: color-mix(in srgb, var(--primary) 34%, transparent);
+}
+
+/* The row under the message box (machine, checkout, branch) is a rounded card of its own. */
+:root[data-ws] [data-slot="composer-context-strip"] {
+  margin-top: 6px;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+  border-radius: 12px;
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--card) 92%, var(--primary)) var(--glass-opacity),
+    transparent
+  );
+}
+
+/* The update buttons at the foot of the sidebar. */
+:root[data-ws] [data-slot="sidebar-inner"] {
+  --sidebar-control-surface: color-mix(in srgb, var(--card) 80%, var(--primary));
+}
+:root[data-ws] [data-slot="sidebar-inner"] .bg-sidebar-control-surface {
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 40%, transparent);
+}
+
+/* Settled: the header is a button that opens the list. */
+:root[data-ws] [data-testid="sidebar-settled-shelf-toggle"] {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  padding-inline: 10px;
+}
+:root[data-ws] [data-testid="sidebar-settled-shelf-toggle"]:hover {
+  border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+  color: var(--foreground);
+}
+.ws-settled {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 56vh;
+  overflow-y: auto;
+}
+.ws-settled li {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.ws-settled li:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+}
+.ws-settled-open {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  text-align: left;
+}
+.ws-settled-open b,
+.ws-settled-open small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-settled-open b {
+  font-size: 13px;
+  font-weight: 600;
+}
+.ws-settled-open small,
+.ws-settled-open time {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.ws-settled-open time {
+  flex: none;
+}
+
+/* ===== Round 13: switching chats ===== */
+/* The row answers the press before the route has even loaded. */
+:root[data-ws] .ws-row[data-ws-pending] {
+  box-shadow: inset 0 0 0 1.5px var(--primary);
+  background: color-mix(in srgb, var(--primary) 16%, var(--ws-row, #2d2219)) !important;
+}
+@keyframes ws-chat-in-a {
+  from {
+    opacity: 0.45;
+    transform: translate3d(0, 10px, 0);
+  }
+}
+@keyframes ws-chat-in-b {
+  from {
+    opacity: 0.45;
+    transform: translate3d(0, 10px, 0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The conversation being left dims straight away... */
+  :root[data-ws][data-ws-leaving] .messages-timeline-scroll {
+    opacity: 0.45;
+    transition: opacity 0.09s linear;
+  }
+  /* ...and the new one rises into place. Opacity and transform only, so it stays smooth even
+     while the main thread is busy laying out a long chat. */
+  :root[data-ws][data-ws-switch="a"] .messages-timeline-scroll {
+    animation: ws-chat-in-a 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  :root[data-ws][data-ws-switch="b"] .messages-timeline-scroll {
+    animation: ws-chat-in-b 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+}
+
+/* ===== Round 14: sections without seams ===== */
+/* The thread list is a flex column with a 1px gap. Between a section's header and rows that gap let
+   the wallpaper through as hairlines, so a list holding sections closes it. */
+:root[data-ws] ul[role="presentation"]:has(> li.ws-gh),
+:root[data-ws] ul[role="presentation"]:has(> li.ws-gr) {
+  gap: 0;
+}
+/* A folder row's status is an icon over a word; the inner chip stacks too, and the row leaves it room. */
+:root[data-ws] .ws-row[data-testid="sidebar-row-folder"] .ws-status .ws-st {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+:root[data-ws] .ws-row[data-testid="sidebar-row-folder"]:has(.ws-st) {
+  padding-right: 56px !important;
+}

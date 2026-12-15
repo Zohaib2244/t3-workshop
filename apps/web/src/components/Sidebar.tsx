@@ -1,5 +1,6 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { LimitsRail } from "../workshop/LimitsRail";
+import { SettledDialog } from "../workshop/SettledDialog";
 import { SidebarTop } from "../workshop/SidebarTop";
 import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { m } from "../i18n/messages";
@@ -402,7 +403,6 @@ const EMPTY_DRAFT_IDS: readonly DraftId[] = [];
 
 const REVEAL_ROW_CLASS_NAME =
   "flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-left text-sm text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground aria-disabled:cursor-default";
-const SETTLED_SHELF_EXPANDED_KEY = "t3code:sidebar:settled-expanded";
 const SNOOZED_SHELF_EXPANDED_KEY = "t3code:sidebar:snoozed-expanded";
 const WORKING_SHELF_EXPANDED_KEY = "t3code:sidebar:working-expanded";
 
@@ -509,11 +509,9 @@ function useSidebarThreads(input: {
   const nowMinute = useNowMinute();
   // Minute-quantized clocks would delay second-precise snooze wakes by up to a minute.
   const snoozeWakeClock = useSnoozeWakeClock(threads);
-  const [settledShelfExpanded, setSettledShelfExpanded] = useLocalStorage(
-    SETTLED_SHELF_EXPANDED_KEY,
-    false,
-    Schema.Boolean,
-  );
+  // The sidebar never lists this shelf in place; its header opens SettledDialog.
+  const settledShelfExpanded = false;
+  const [settledDialogOpen, setSettledDialogOpen] = useState(false);
   const [snoozedShelfExpanded, setSnoozedShelfExpanded] = useLocalStorage(
     SNOOZED_SHELF_EXPANDED_KEY,
     false,
@@ -650,7 +648,9 @@ function useSidebarThreads(input: {
         count: current.count + THREAD_LIST_SETTLED_PAGE_COUNT,
       })),
     settledShelfExpanded,
-    toggleSettledShelf: () => setSettledShelfExpanded((value) => !value),
+    toggleSettledShelf: () => setSettledDialogOpen(true),
+    settledDialogOpen,
+    closeSettledDialog: () => setSettledDialogOpen(false),
     snoozedShelfExpanded,
     toggleSnoozedShelf: () => setSnoozedShelfExpanded((value) => !value),
     workingShelfExpanded,
@@ -1363,6 +1363,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     showMoreSettled,
     settledShelfExpanded,
     toggleSettledShelf,
+    settledDialogOpen,
+    closeSettledDialog,
     snoozedShelfExpanded,
     toggleSnoozedShelf,
     workingShelfExpanded,
@@ -4175,6 +4177,20 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         <div id="ws-dock-side" />
         <LimitsRail />
       </div>
+      <SettledDialog
+        open={settledDialogOpen}
+        onClose={closeSettledDialog}
+        threads={settledThreads}
+        scopes={resolveOlderSettledScopes({
+          environmentIds: [...serverConfigs.keys()],
+          scopedProjectKeys,
+        })}
+        total={settledCount}
+        projectByKey={projectByKey}
+        environmentLabelById={environmentLabelById}
+        onOpen={(threadRef) => void navigateToThread(threadRef)}
+        onRestore={attemptUnsettle}
+      />
       <SidebarChromeFooter />
     </SidebarFolderDrop>
   );

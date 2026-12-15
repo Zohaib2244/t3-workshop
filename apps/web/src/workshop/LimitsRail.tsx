@@ -1,3 +1,4 @@
+import { T, useGT, Var } from "gt-react";
 import { useState } from "react";
 
 import { AccountGlyph } from "./AccountGlyph";
@@ -7,18 +8,11 @@ import { limitColor, summarizeWindows, untilReset } from "./limits";
 import { useWorkshop } from "./store";
 import { useNow } from "./useHour";
 
-/** Green while there is plenty, amber getting low, red nearly out. */
-function health(left: number): string {
-  if (left <= 15) return "#ff5a4a";
-  if (left <= 40) return "#ffb23d";
-  return "#5fd37a";
-}
-
-function Num({ label, left }: { label: string; left: number | null }) {
+function Num({ label, left, color }: { label: string; left: number | null; color: string }) {
   return (
-    <span style={{ "--m": left === null ? "#8d8272" : health(left) } as React.CSSProperties}>
+    <span style={{ "--m": left === null ? "#8d8272" : color } as React.CSSProperties}>
       {label}
-      <b>{left === null ? "—" : `${left}%`}</b>
+      <b>{left === null ? "-" : `${left}%`}</b>
     </span>
   );
 }
@@ -27,6 +21,7 @@ const LEDS = 18;
 
 /** Every account's room, always on screen. */
 export function LimitsRail() {
+  const gt = useGT();
   const accounts = useAccounts();
   const notSame = useWorkshop((state) => state.notSame);
   const [managing, setManaging] = useState(false);
@@ -36,15 +31,19 @@ export function LimitsRail() {
   return (
     <div className="ws-limits">
       <div className="ws-limits-bar">
-        <span>LIMITS</span>
+        <span>
+          <T>LIMITS</T>
+        </span>
         <button
           type="button"
           data-hot={duplicates > 0 ? "" : undefined}
           onClick={() => setManaging(true)}
-          title="Rename, recolour and merge your subscriptions"
+          aria-label={gt`Rename, recolour and merge your subscriptions`}
         >
-          {duplicates > 0 ? `${duplicates} duplicate${duplicates > 1 ? "s" : ""} · ` : ""}
-          Accounts
+          {duplicates > 0
+            ? `${duplicates > 1 ? gt`${{ count: duplicates }} duplicates` : gt`1 duplicate`} · `
+            : ""}
+          <T>Accounts</T>
         </button>
       </div>
       <AccountsPanel open={managing} onClose={() => setManaging(false)} />
@@ -65,7 +64,11 @@ export function LimitsRail() {
                 {account.name}
               </span>
               {reset ? (
-                <small data-short={reset.replace(" ", "")}>resets in {reset}</small>
+                <small data-short={reset.replace(" ", "")}>
+                  <T>
+                    resets in <Var>{reset}</Var>
+                  </T>
+                </small>
               ) : null}
             </div>
             <div className="ws-leds">
@@ -74,11 +77,13 @@ export function LimitsRail() {
               ))}
             </div>
             {shown === null ? (
-              <div className="ws-limit-none">No limit data yet</div>
+              <div className="ws-limit-none">
+                <T>No limit data yet</T>
+              </div>
             ) : (
               <div className="ws-nums">
-                <Num label="5 hr" left={sessionLeft} />
-                <Num label="Week" left={weekLeft} />
+                <Num label={gt`5 hr`} left={sessionLeft} color={account.color} />
+                <Num label={gt`Week`} left={weekLeft} color={account.color} />
               </div>
             )}
             {weekLeft === null ? null : (
