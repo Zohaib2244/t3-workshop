@@ -1,5 +1,4 @@
 import { discardComposerDraft } from "../../lib/discardComposerDraft";
-import { AccountTag } from "../../workshop/AccountTag";
 import { RowStub } from "../../workshop/RowStub";
 import type { ContextMenuSource } from "@t3tools/contracts";
 import { contextMenuSourceOf } from "../../contextMenuSource";
@@ -192,22 +191,12 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
         <div className="ws-draft-title" dir={markdownProseDirection(preview)}>
           {preview}
         </div>
-        <div className="ws-acct-line">
-          {props.provider ? (
-            <AccountTag
-              instanceId={props.provider.instanceId}
-              name={props.provider.displayName}
-              color={props.provider.accentColor}
-            />
-          ) : (
-            <span
-              className="ws-draft-where"
-              dir={props.projectDisplayName ? textDirection(props.projectDisplayName) : undefined}
-            >
-              {props.projectDisplayName}
-            </span>
-          )}
-        </div>
+        {/* Inside a section the header already names the project. */}
+        {!props.inFolder && props.projectDisplayName ? (
+          <span className="ws-draft-where" dir={textDirection(props.projectDisplayName)}>
+            {props.projectDisplayName}
+          </span>
+        ) : null}
         <span className="ws-draft-state">
           <SquarePenIcon aria-hidden />
           <T context="thread status: unsent draft">draft</T>

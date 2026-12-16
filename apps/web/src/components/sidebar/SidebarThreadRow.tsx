@@ -1,4 +1,3 @@
-import { AccountTag } from "../../workshop/AccountTag";
 import { formatModelSlugName } from "@t3tools/shared/model";
 import { useSharedThreadPullRequestBadge } from "~/state/pullRequests";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
@@ -20,10 +19,7 @@ import {
   hasQueuedTurnStart,
   QUEUED_TURN_START_GRACE_MS,
 } from "@t3tools/client-runtime/state/thread-settled";
-import {
-  resolveSettledThreadTimestamp,
-  resolveThreadActivityTimestamp,
-} from "@t3tools/client-runtime/state/thread-sort";
+import { resolveThreadActivityTimestamp } from "@t3tools/client-runtime/state/thread-sort";
 import { type EnvironmentThreadSearchMatch } from "@t3tools/client-runtime/state/thread-search";
 import {
   formatWorkingDurationLabel,
@@ -1978,7 +1974,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                       )}
                     >
                       <TopStatusIcon icon={topStatus.icon} className="size-3" />
-                      {outline ? null : <span className="ws-status-word">{SHORT_STATUS[topStatus.icon]}</span>}
+                      {outline ? null : (
+                        <span className="ws-status-word">{SHORT_STATUS[topStatus.icon]}</span>
+                      )}
                     </span>
                   ) : null}
                 </span>
@@ -2074,15 +2072,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           {multiline ? (
             <>
               <div className="ws-meta">{metaLine}</div>
-              {providerEntry ? (
-                <div className="ws-acct-line">
-                  <AccountTag
-                    instanceId={providerEntry.instanceId}
-                    name={providerEntry.displayName}
-                    color={providerEntry.accentColor}
-                  />
-                </div>
-              ) : null}
             </>
           ) : null}
         </ThreadHoverCardTrigger>
@@ -2194,9 +2183,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                     "flex items-center self-center justify-self-end tabular-nums text-secondary-label",
                   )}
                 >
-                  {statusInSlot && statusNode !== null ? (
-                    statusNode
-                  ) : null}
+                  {statusInSlot && statusNode !== null ? statusNode : null}
                 </span>
                 {hasStatusSlotControls ? (
                   <span
@@ -2279,15 +2266,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               {titleLineItems}
             </div>
           )}
-          {providerEntry ? (
-            <div className="ws-acct-line">
-              <AccountTag
-                instanceId={providerEntry.instanceId}
-                name={providerEntry.displayName}
-                color={providerEntry.accentColor}
-              />
-            </div>
-          ) : null}
           <div className="ws-meta">{metaLine}</div>
         </div>
       </ThreadHoverCardTrigger>

@@ -2627,3 +2627,39 @@ body.ws-resizing .ws-grip::after {
 .ws-newchat:has(.ws-draft-discard:focus-visible) .ws-draft-state {
   visibility: hidden;
 }
+
+/* ===== Round 17: the account is a dot on the provider's logo, not a line under the title ===== */
+.ws-stub-prov {
+  position: relative;
+}
+.ws-stub-acct {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--ws-tint);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ws-tint) 30%, var(--ws-row, #2d2219));
+  color: #1c1410;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1;
+}
+:root[data-ws] .ws-row .ws-stub-prov .ws-stub-acct,
+:root[data-ws] .ws-row[data-testid="sidebar-row-slim"] .ws-stub-prov span.ws-stub-acct {
+  width: 16px;
+  height: 16px;
+}
+:root[data-ws] .ws-row .ws-stub-prov .ws-stub-acct svg {
+  width: 11px;
+  height: 11px;
+}
+:root[data-ws] .ws-row[data-testid="sidebar-row-slim"] .ws-stub-prov span.ws-stub-acct {
+  right: -4px;
+  width: 13px;
+  height: 13px;
+  font-size: 8px;
+}
