@@ -2464,3 +2464,92 @@ body.ws-resizing .ws-grip::after {
 :root[data-ws] .ws-row[data-testid="sidebar-row-folder"]:has(.ws-st) {
   padding-right: 56px !important;
 }
+
+/* ===== Round 15: the new-chat sheet, two lists side by side ===== */
+.ws-nc-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--card) 60%, transparent);
+}
+.ws-nc-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.ws-nc-search:focus-within {
+  border-color: var(--ring);
+}
+.ws-nc-search input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  font-size: 13px;
+  outline: none;
+}
+.ws-nc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: min(18rem, 34vh);
+  overflow-y: auto;
+}
+.ws-nc-title {
+  padding: 6px 8px 2px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.ws-nc-row {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  scroll-margin-block: 26px;
+}
+.ws-nc-row:hover {
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+.ws-nc-row[aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--primary) 65%, transparent);
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+}
+.ws-nc-row[aria-checked="true"] {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+}
+.ws-nc-row small {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.ws-nc-bar {
+  display: block;
+  height: 3px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+.ws-nc-bar i {
+  display: block;
+  height: 100%;
+  background: var(--c);
+}
