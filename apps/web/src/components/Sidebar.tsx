@@ -1,3 +1,4 @@
+import { useShallow } from "zustand/react/shallow";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { LimitsRail } from "../workshop/LimitsRail";
 import { SettledDialog } from "../workshop/SettledDialog";
@@ -1347,6 +1348,19 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     },
   );
 
+  // A project with a waiting new chat keeps its section, so the chat has somewhere to sit.
+  const draftProjectKeys = useComposerDraftStore(
+    useShallow((store) =>
+      Object.entries(store.draftThreadsByThreadKey)
+        .filter(
+          ([draftKey, session]) =>
+            session.promotedTo == null &&
+            (draftKey === routeDraftIdForRows ||
+              composerDraftHasUserContent(store.draftsByThreadKey[draftKey])),
+        )
+        .map(([, session]) => `${session.environmentId}:${session.projectId}`),
+    ),
+  );
   const {
     pinnedThreads,
     draggableThreadKeys,
@@ -1401,7 +1415,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         : scopedProjectGroups
       : null,
     keepEmptyFolders: (group) =>
-      scopedProjectGroups.length > 0 || (group.pinned && !group.archived),
+      scopedProjectGroups.length > 0 ||
+      (group.pinned && !group.archived) ||
+      group.memberProjectRefs.some((ref) =>
+        draftProjectKeys.includes(`${ref.environmentId}:${ref.projectId}`),
+      ),
   });
 
   const setThreadGroups = useSetThreadGroups();
@@ -1538,12 +1556,53 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     scopedProjectKeys,
     routeDraftIdForRows,
     draftTerminalLabels,
+    true,
   );
-  // Draft rows sit above the threads, so jumps and traversal reach them first.
-  // Search hides them, so they drop out while it is open.
-  const listedDraftIds = isSearchingThreads ? EMPTY_DRAFT_IDS : draftIds;
+  const draftProjectById = useComposerDraftStore(
+    useShallow((store) =>
+      draftIds.map((id) => {
+        const session = store.draftThreadsByThreadKey[id];
+        return session ? `${session.environmentId}:${session.projectId}` : "";
+      }),
+    ),
+  );
+  // In project sections a waiting new chat sits at the top of its own project's section.
+  const folderDraftIds = (projectFolders ?? []).map((folder) => {
+    const members = new Set(
+      folder.group.memberProjectRefs.map((ref) => `${ref.environmentId}:${ref.projectId}`),
+    );
+    return draftIds.filter((_, index) => members.has(draftProjectById[index]!));
+  });
+  const sectionedDraftIds = new Set(folderDraftIds.flat());
+  const looseDraftIds = draftIds.filter((id) => !sectionedDraftIds.has(id));
+  // A closed section shows only the chat that is open.
+  const shownFolderDraftIds = folderDraftIds.map((ids, index) =>
+    projectFolders?.[index]?.collapsed ? ids.filter((id) => id === routeDraftIdForRows) : ids,
+  );
+  // Jumps and traversal follow what is on screen. Search hides drafts, so they drop out then.
+  const listedDraftIds = isSearchingThreads
+    ? EMPTY_DRAFT_IDS
+    : [...looseDraftIds, ...shownFolderDraftIds.flat()];
   const draftIdByRowKey = new Map<string, DraftId>(listedDraftIds.map((id) => [`draft:${id}`, id]));
-  const orderedRowKeys = [...draftIdByRowKey.keys(), ...orderedThreadKeys];
+  const orderedRowKeys = (() => {
+    if (projectFolders === null || isSearchingThreads) {
+      return [...draftIdByRowKey.keys(), ...orderedThreadKeys];
+    }
+    const sections = projectFolders.map((folder) => folder.threads.map(threadShellKey));
+    const sectioned = new Set(sections.flat());
+    const firstSectioned = orderedThreadKeys.findIndex((key) => sectioned.has(key));
+    const split = firstSectioned === -1 ? pinnedThreads.length : firstSectioned;
+    const listed = new Set(orderedThreadKeys);
+    return [
+      ...looseDraftIds.map((id) => `draft:${id}`),
+      ...orderedThreadKeys.slice(0, split),
+      ...sections.flatMap((keys, index) => [
+        ...shownFolderDraftIds[index]!.map((id) => `draft:${id}`),
+        ...keys.filter((key) => listed.has(key)),
+      ]),
+      ...orderedThreadKeys.slice(split).filter((key) => !sectioned.has(key)),
+    ];
+  })();
   const routeDraftRowKey = `draft:${routeDraftIdForRows}`;
   const routeRowKey = draftIdByRowKey.has(routeDraftRowKey) ? routeDraftRowKey : routeRowThreadKey;
 
@@ -3861,15 +3920,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     const items: ReactNode[] = [
                       <SidebarDraftBlock
                         key="draft-sessions"
-                        draftIds={draftIds}
+                        draftIds={looseDraftIds}
                         routeDraftComposer={routeDraftComposer}
                         terminalLabels={draftTerminalLabels}
                         jumpLabelByDraftId={draftJumpLabelById}
-                        projectByKey={projectByKey}
-                        projectIconFallbacksByKey={projectIconFallbacksByKey}
                         projectDisplayNameByKey={projectDisplayNameByKey}
+                        providerEntriesByEnvironment={providerEntriesByEnvironment}
                         routeDraftId={routeDraftIdForRows}
-                        layout={rowLayout}
                         onNavigateToDraft={navigateToDraft}
                         onDraftContextMenu={handleDraftContextMenu}
                       />,
@@ -3967,7 +4024,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         continue;
                       }
                       if (projectFolders !== null && item.marker === "active-placeholder") {
-                        for (const folder of projectFolders) {
+                        for (const [folderIndex, folder] of projectFolders.entries()) {
                           const folderRow = sidebarFolderRowId(folder.group.projectKey);
                           const showMore = !folder.collapsed && folder.hiddenThreads.length > 0;
                           items.push(
@@ -3979,6 +4036,21 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               onToggle={toggleProjectFolder}
                               onNewThread={startThreadInProjectFolder}
                               onContextMenu={handleProjectFolderContextMenu}
+                            />,
+                          );
+                          items.push(
+                            <SidebarDraftBlock
+                              key={`project-folder-drafts:${folder.group.projectKey}`}
+                              draftIds={shownFolderDraftIds[folderIndex]!}
+                              parentRowId={folderRow}
+                              routeDraftComposer={routeDraftComposer}
+                              terminalLabels={draftTerminalLabels}
+                              jumpLabelByDraftId={draftJumpLabelById}
+                              projectDisplayNameByKey={projectDisplayNameByKey}
+                              providerEntriesByEnvironment={providerEntriesByEnvironment}
+                              routeDraftId={routeDraftIdForRows}
+                              onNavigateToDraft={navigateToDraft}
+                              onDraftContextMenu={handleDraftContextMenu}
                             />,
                           );
                           for (const thread of folder.threads) {

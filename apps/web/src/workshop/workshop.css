@@ -2553,3 +2553,77 @@ body.ws-resizing .ws-grip::after {
   height: 100%;
   background: var(--c);
 }
+
+/* ===== Round 16: a new chat waits in its project's section as a ticket not yet torn off ===== */
+:root[data-ws] .ws-row.ws-newchat {
+  --stub: 46px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 52px;
+  padding: 7px 56px 7px 58px !important;
+  border: 1.5px dashed color-mix(in srgb, var(--primary) 50%, transparent) !important;
+}
+:root[data-ws] .ws-row.ws-newchat[aria-current] {
+  border-style: solid !important;
+  border-color: var(--primary) !important;
+  box-shadow: none;
+}
+.ws-draft-title {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ws-draft-where {
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
+.ws-draft-state,
+.ws-draft-discard,
+.ws-draft-jump {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+}
+.ws-draft-state {
+  display: flex;
+  min-width: 40px;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--primary);
+  font-size: 9.5px;
+  font-weight: 800;
+}
+.ws-draft-state svg {
+  width: 18px;
+  height: 18px;
+}
+.ws-draft-discard {
+  right: 16px;
+  display: flex;
+  padding: 4px;
+  border-radius: 7px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+.ws-draft-discard svg {
+  width: 16px;
+  height: 16px;
+}
+.ws-draft-discard:hover {
+  background: color-mix(in srgb, var(--destructive) 22%, transparent);
+}
+.ws-newchat:hover .ws-draft-discard,
+.ws-draft-discard:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.ws-newchat:hover .ws-draft-state,
+.ws-newchat:has(.ws-draft-discard:focus-visible) .ws-draft-state {
+  visibility: hidden;
+}
