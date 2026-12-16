@@ -2449,6 +2449,11 @@ body.ws-resizing .ws-grip::after {
 :root[data-ws] ul[role="presentation"]:has(> li.ws-gr) {
   gap: 0;
 }
+/* Rows skipped off-screen are clipped to their own box, and at a fractional height that leaves a
+   hairline between two of them. */
+:root[data-ws] li.ws-gr {
+  content-visibility: visible;
+}
 /* A folder row's status is an icon over a word; the inner chip stacks too, and the row leaves it room. */
 :root[data-ws] .ws-row[data-testid="sidebar-row-folder"] .ws-status .ws-st {
   flex-direction: column;
