@@ -6,9 +6,10 @@ import {
   subagentGroupSummary,
   summarizeSubagentStatuses,
 } from "@t3tools/client-runtime/state/subagent-display";
-import { useGT, useMessages, plural, part } from "gt-react";
+import { T, useGT, useMessages, plural, part } from "gt-react";
 import { memo, use, useState } from "react";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon, NetworkIcon } from "lucide-react";
+import { Button } from "../ui/button";
 import { cn } from "~/lib/utils";
 import { Collapsible, CollapsibleTrigger, CollapsiblePanel } from "../ui/collapsible";
 import { EnvironmentSubagentAvatar, SubagentElapsed, V2LifecycleRow } from "./V2LifecycleRow";
@@ -18,6 +19,7 @@ import { LinkRequestCard } from "./LinkRequestCard";
 import { SecretRequestCard } from "./SecretRequestCard";
 import { TimelineRowCtx, type TimelineRow } from "./timelineRowContext";
 import { subagentGroupTiming } from "./TimelineV2EventRow.logic";
+import { SwarmDialog } from "../../workshop/SwarmDialog";
 
 export function V2EventTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "event" }> }) {
   const ctx = use(TimelineRowCtx);
@@ -96,6 +98,7 @@ const V2SubagentGroup = memo(function V2SubagentGroup({
   const gt = useGT();
   const m = useMessages();
   const groupId = `subagent-group:${row.id}`;
+  const [swarmOpen, setSwarmOpen] = useState(false);
   const [expanded, setExpanded] = useState(() =>
     ctx.workGroupViewState.expandedEntries.has(groupId),
   );
@@ -188,6 +191,17 @@ const V2SubagentGroup = memo(function V2SubagentGroup({
             )}
           />
         </CollapsibleTrigger>
+        <div className="flex justify-end pr-3.25 pb-1">
+          <Button size="xs" variant="outline" onClick={() => setSwarmOpen(true)}>
+            <NetworkIcon />
+            <T>See swarm</T>
+          </Button>
+        </div>
+        <SwarmDialog
+          threadRef={scopeThreadRef(ctx.activeThreadEnvironmentId, row.projectedItem.item.threadId)}
+          open={swarmOpen}
+          onClose={() => setSwarmOpen(false)}
+        />
         {/* Virtualized rows must settle before disclosure scroll anchoring resumes. */}
         <CollapsiblePanel animate={false}>
           {expanded ? (
