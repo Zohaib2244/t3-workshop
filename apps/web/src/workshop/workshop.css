@@ -2663,6 +2663,44 @@ body.ws-resizing .ws-grip::after {
   height: 13px;
   font-size: 8px;
 }
+.ws-limits-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ws-limits-bar .ws-limits-refresh {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  color: var(--muted-foreground);
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+.ws-limits-bar .ws-limits-refresh:hover:not(:disabled) {
+  color: var(--primary);
+  background: var(--accent);
+}
+.ws-limits-refresh svg {
+  width: 11px;
+  height: 11px;
+}
+.ws-limits-refresh[data-busy] svg {
+  animation: ws-limits-spin 0.8s linear infinite;
+}
+@keyframes ws-limits-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-limits-refresh[data-busy] svg {
+    animation: none;
+  }
+}
 
 /* ===== Round 18: the bottom bar as one tab strip ===== */
 .ws-bar-tabs {

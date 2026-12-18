@@ -1,5 +1,10 @@
 import { T, useGT, Var } from "gt-react";
+import { RefreshCwIcon } from "lucide-react";
 import { useState } from "react";
+
+import { useEnvironments } from "~/state/environments";
+import { serverEnvironment } from "~/state/server";
+import { useAtomCommand } from "~/state/use-atom-command";
 
 import { AccountGlyph } from "./AccountGlyph";
 import { AccountsPanel } from "./AccountsPanel";
@@ -25,14 +30,45 @@ export function LimitsRail() {
   const accounts = useAccounts();
   const notSame = useWorkshop((state) => state.notSame);
   const [managing, setManaging] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const { environments } = useEnvironments();
+  const refreshProviders = useAtomCommand(serverEnvironment.refreshProviders, {
+    reportFailure: false,
+  });
+  /** Asks every connected server to read its limits again now, not on its own schedule. */
+  const refresh = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    await Promise.all(
+      environments
+        .filter((environment) => environment.connection.phase === "connected")
+        .map((environment) =>
+          refreshProviders({
+            environmentId: environment.environmentId,
+            input: { limitsOnly: true, fresh: true },
+          }),
+        ),
+    );
+    setRefreshing(false);
+  };
   const now = useNow().getTime();
   if (accounts.length === 0) return null;
   const duplicates = suggestMerges(accounts, notSame).length;
   return (
     <div className="ws-limits">
       <div className="ws-limits-bar">
-        <span>
+        <span className="ws-limits-title">
           <T>LIMITS</T>
+          <button
+            type="button"
+            className="ws-limits-refresh"
+            data-busy={refreshing ? "" : undefined}
+            disabled={refreshing}
+            onClick={() => void refresh()}
+            aria-label={gt`Refresh limits`}
+          >
+            <RefreshCwIcon />
+          </button>
         </span>
         <button
           type="button"
