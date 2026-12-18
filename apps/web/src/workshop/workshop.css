@@ -2663,3 +2663,67 @@ body.ws-resizing .ws-grip::after {
   height: 13px;
   font-size: 8px;
 }
+
+/* ===== Round 18: the bottom bar as one tab strip ===== */
+.ws-bar-tabs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.ws-bar-tabs .ws-bar-tab {
+  position: relative;
+  z-index: 1;
+}
+/* The open tab's highlight: one pill that slides to whichever tab is showing. */
+.ws-bar-mark {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 28px;
+  margin-top: -14px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--primary) 15%, transparent);
+  box-shadow: inset 0 -2px 0 var(--primary);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.15s;
+}
+.ws-bar-mark[data-on] {
+  opacity: 1;
+}
+.ws-bar-tab[data-showing] {
+  color: var(--primary);
+}
+.ws-bar-tabs .ws-bar-tab[data-showing]:hover {
+  background: transparent;
+}
+.ws-bar-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--border);
+}
+.ws-bar-fold svg {
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* No height easing while the grip is held: the panel follows the pointer exactly. */
+body.ws-resizing .ws-bottom,
+:root[data-ws] body.ws-resizing .ws-through > [data-preview-panel-mode="inline"] {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-bar-mark {
+    transition: none;
+  }
+}
+/* T3's panel rises from the bar when it mounts, the same way the Git panel does. */
+@starting-style {
+  :root[data-ws] .ws-through > [data-preview-panel-mode="inline"] {
+    height: 0 !important;
+    opacity: 0;
+  }
+}

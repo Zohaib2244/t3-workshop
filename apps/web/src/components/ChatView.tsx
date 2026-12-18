@@ -4014,6 +4014,13 @@ export default function ChatView(props: ChatViewProps) {
           diffAvailable={diffAvailable}
           browserAvailable={canOperatePreview && browserAvailable}
           terminalAvailable={activeProject !== null && canOperateTerminal}
+          activeKind={activeRightPanelSurface?.kind ?? null}
+          showKind={(kind) => {
+            const surface = rightPanelState.surfaces.find((entry) => entry.kind === kind);
+            if (!surface) return false;
+            activateRightPanelSurfaceStable(surface);
+            return true;
+          }}
         />
       )}
       <div
