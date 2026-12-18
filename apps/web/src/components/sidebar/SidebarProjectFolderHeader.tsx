@@ -15,6 +15,7 @@ import { resolveSidebarFolderDot, resolveThreadLastVisitedAt } from "../Sidebar.
 import { ProjectFavicon } from "../ProjectFavicon";
 import { Button } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { TodoButton } from "../../workshop/TodoButton";
 
 const FOLDER_DOT_CLASS_NAME = {
   attention: "bg-warning",
@@ -131,28 +132,31 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
           )}
         />
       </button>
-      {/* Sits over the count, which hides on hover or focus, and left of the chevron. */}
-      <span className="absolute inset-y-0 right-6 flex items-center opacity-0 focus-within:opacity-100 group-hover/project-folder:opacity-100 pointer-coarse:opacity-100">
-        <SharedTooltipTrigger
-          render={
-            <Button
-              data-sidebar-action-for={rowId}
-              size="icon-xs"
-              variant="ghost-muted"
-              aria-label={gt`New thread in ${{ project: group.displayName }}`}
-              onClick={() => props.onNewThread(group)}
-            />
-          }
-          label={
-            <>
-              <T>
-                New thread in <Var>{group.displayName}</Var>
-              </T>
-            </>
-          }
-        >
-          <PlusIcon aria-hidden />
-        </SharedTooltipTrigger>
+      {/* One row for both actions, so they share a centre line; left of the chevron. */}
+      <span className="ws-gh-actions absolute inset-y-0 right-6 flex items-center gap-0.5">
+        <TodoButton group={group} />
+        <span className="flex items-center opacity-0 focus-within:opacity-100 group-hover/project-folder:opacity-100 pointer-coarse:opacity-100">
+          <SharedTooltipTrigger
+            render={
+              <Button
+                data-sidebar-action-for={rowId}
+                size="icon-xs"
+                variant="ghost-muted"
+                aria-label={gt`New thread in ${{ project: group.displayName }}`}
+                onClick={() => props.onNewThread(group)}
+              />
+            }
+            label={
+              <>
+                <T>
+                  New thread in <Var>{group.displayName}</Var>
+                </T>
+              </>
+            }
+          >
+            <PlusIcon aria-hidden />
+          </SharedTooltipTrigger>
+        </span>
       </span>
     </li>
   );

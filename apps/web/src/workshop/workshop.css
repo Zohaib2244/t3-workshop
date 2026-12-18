@@ -2663,6 +2663,240 @@ body.ws-resizing .ws-grip::after {
   height: 13px;
   font-size: 8px;
 }
+.ws-todo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 12px;
+  height: min(56vh, 420px);
+}
+.ws-todo-side,
+.ws-todo-main {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+.ws-todo-list {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+.ws-todo-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 12.5px;
+  text-align: left;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    transform 0.15s;
+}
+.ws-todo-item span {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-todo-item svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--muted-foreground);
+}
+.ws-todo-item:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+}
+.ws-todo-item:active {
+  transform: scale(0.985);
+}
+.ws-todo-item[data-building] {
+  border-color: color-mix(in srgb, var(--warning) 55%, transparent);
+  background: color-mix(in srgb, var(--warning) 9%, transparent);
+}
+.ws-todo-item[data-building] svg {
+  color: var(--warning);
+}
+.ws-todo-item[data-on] {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+.ws-todo-add {
+  display: flex;
+  gap: 6px;
+}
+.ws-todo-text {
+  flex: 1;
+  min-height: 0;
+  resize: none;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  font-size: 13px;
+  line-height: 1.5;
+  outline: none;
+}
+.ws-todo-text:focus {
+  border-color: var(--primary);
+}
+.ws-todo-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ws-todo-btn {
+  display: inline-flex;
+  height: 30px;
+  min-width: 30px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s,
+    transform 0.15s;
+}
+.ws-todo-btn svg {
+  width: 14px;
+  height: 14px;
+}
+.ws-todo-btn:hover:not(:disabled) {
+  color: var(--foreground);
+  border-color: var(--primary);
+}
+.ws-todo-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.ws-todo-btn:disabled {
+  opacity: 0.4;
+}
+.ws-todo-btn[data-on] {
+  color: var(--warning);
+  border-color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+}
+.ws-todo-danger:hover:not(:disabled) {
+  color: var(--destructive);
+  border-color: var(--destructive);
+}
+.ws-todo-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 8px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+.ws-todo-empty svg {
+  width: 22px;
+  height: 22px;
+  opacity: 0.6;
+}
+.ws-quick-projects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ws-quick-projects button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.ws-quick-projects button[data-on] {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+}
+/* The header's to-do button: its count always shows, the bare icon only on hover. */
+li.ws-gh {
+  position: relative;
+}
+li.ws-gh:has(.ws-todo-chip) > button[data-project-folder] {
+  padding-right: 5.75rem;
+}
+.ws-todo-chip {
+  display: inline-flex;
+  height: 24px;
+  min-width: 24px;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  opacity: 0;
+  transition:
+    opacity 0.15s,
+    color 0.15s,
+    background 0.15s;
+}
+.ws-todo-chip svg {
+  width: 13px;
+  height: 13px;
+}
+.ws-todo-chip b {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+li.ws-gh:hover .ws-todo-chip,
+.ws-todo-chip[data-count],
+.ws-todo-chip:focus-visible {
+  opacity: 1;
+}
+.ws-todo-chip[data-count] {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.ws-todo-chip:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+@media (max-width: 640px) {
+  .ws-todo {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+}
+
+/* The hover "+" sits where the working dot and count are, so those step aside instead of showing through it. */
+li.ws-gh:hover > button[data-project-folder] > span.rounded-full,
+li.ws-gh:focus-within > button[data-project-folder] > span.rounded-full {
+  opacity: 0;
+}
+
+/* With a count showing, the chip is just the number. */
+.ws-todo-chip[data-count] svg {
+  display: none;
+}
+
+/* ===== Round 20: the swarm sheet ===== */
 .ws-limits-title {
   display: inline-flex;
   align-items: center;
