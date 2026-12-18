@@ -3445,3 +3445,96 @@ body.ws-resizing .ws-bottom,
 }
 
 /* ===== Round 22: commit by feature ===== */
+.ws-cbf-depth {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+.ws-cbf-list {
+  display: flex;
+  max-height: 46vh;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+.ws-cbf-row {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 0.15s;
+}
+.ws-cbf-row[data-on] {
+  border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+}
+.ws-cbf-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.ws-cbf-key {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-cbf-fields {
+  display: grid;
+  grid-template-columns: 5.5rem 8rem minmax(0, 1fr);
+  gap: 6px;
+}
+.ws-cbf-fields input,
+.ws-cbf-type {
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  font-size: 12px;
+  outline: none;
+}
+.ws-cbf-fields input {
+  padding: 0 8px;
+}
+.ws-cbf-fields input:focus,
+.ws-cbf-type:focus {
+  border-color: var(--primary);
+}
+.ws-cbf-type {
+  padding: 0 6px;
+  font-size: 11.5px;
+}
+.ws-cbf-warn {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--warning);
+}
+.ws-typechips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.ws-typechips .ws-ct {
+  border: 1px solid transparent;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.ws-typechips .ws-ct:hover {
+  border-color: var(--ct);
+}
+.ws-typechips .ws-ct:active {
+  transform: scale(0.94);
+}
+.ws-typechips .ws-ct[data-on] {
+  border-color: var(--ct);
+}
+.ws-typechips-hint {
+  margin-left: 4px;
+  font-size: 10.5px;
+  color: var(--muted-foreground);
+}

@@ -12,19 +12,14 @@ import {
   TriangleAlertIcon,
   Undo2Icon,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "../../components/ui/button";
-import {
-  Dialog,
-  DialogFooter,
-  DialogHeader,
-  DialogPanel,
-  DialogPopup,
-  DialogTitle,
-} from "../../components/ui/dialog";
 import { useWorkshop } from "../store";
 import { useAsk } from "./Ask";
+import { CommitByFeature } from "./CommitByFeature";
+import { CommitTypeChips } from "./CommitTypeChips";
+import { scopesFrom } from "./commitStyle";
 import {
   git,
   junkReason,
@@ -34,6 +29,7 @@ import {
   type RepoState,
 } from "./gitData";
 import type { GitRepo } from "./useGitRepo";
+import { T, useGT } from "gt-react";
 
 type Kind = "staged" | "unstaged" | "untracked" | "conflict";
 
@@ -122,6 +118,7 @@ export function ChangesView({
   state: RepoState;
   onOpenDiff: (path: string, kind: "staged" | "unstaged" | "untracked") => void;
 }) {
+  const gt = useGT();
   const ask = useAsk();
   const tree = useWorkshop((s) => s.gitTree);
   const fold = useWorkshop((s) => s.gitMeta);
@@ -132,7 +129,7 @@ export function ChangesView({
   const [splitOpen, setSplitOpen] = useState(false);
   const busy = repo.busy !== null;
 
-  const groups = useMemo(() => {
+  const groups = (() => {
     const build = entriesOf(state.changes, fold);
     const real = state.changes.filter((change) => !junkReason(change.path));
     const junk = state.changes.filter((change) => junkReason(change.path));
@@ -158,7 +155,7 @@ export function ChangesView({
     );
     const junkEntries = build("untracked", junk, (change) => change.tree);
     return { conflicts, staged, unstaged, untracked, junk: junkEntries };
-  }, [state.changes, fold]);
+  })();
 
   const total = state.changes.length;
   const stagedCount = groups.staged.entries.length;
@@ -167,14 +164,15 @@ export function ChangesView({
 
   const pairs = (paths: ReadonlyArray<string>) => withMetaPairs(paths, state.changes, fold);
 
-  const stage = (paths: ReadonlyArray<string>) =>
-    repo.act("Stage", git.stage(pairs(paths)));
-  const unstage = (paths: ReadonlyArray<string>) =>
-    repo.act("Unstage", git.unstage(pairs(paths)));
+  const stage = (paths: ReadonlyArray<string>) => repo.act("Stage", git.stage(pairs(paths)));
+  const unstage = (paths: ReadonlyArray<string>) => repo.act("Unstage", git.unstage(pairs(paths)));
 
   const discard = async (entries: ReadonlyArray<Entry>) => {
     const answer = await ask({
-      title: entries.length === 1 ? `Discard ${entries[0]!.path}?` : `Discard ${entries.length} files?`,
+      title:
+        entries.length === 1
+          ? gt`Discard ${{ path: entries[0]!.path }}?`
+          : gt`Discard ${{ length: entries.length }} files?`,
       note: "Your edits to these files are thrown away. New files are deleted. This can't be undone.",
       confirm: "Discard",
       danger: true,
@@ -193,9 +191,9 @@ export function ChangesView({
 
   const ignore = async (entry: Entry) => {
     const answer = await ask({
-      title: "Ignore this?",
+      title: gt`Ignore this?`,
       note: "Adds the pattern to .gitignore and stops tracking it.",
-      fields: [{ key: "pattern", label: "Pattern", initial: entry.path }],
+      fields: [{ key: "pattern", label: gt`Pattern`, initial: entry.path }],
       confirm: "Ignore",
     });
     if (answer) await repo.act("Ignore", git.ignore(answer.pattern!.trim()));
@@ -220,9 +218,9 @@ export function ChangesView({
 
   const stash = async () => {
     const answer = await ask({
-      title: "Stash changes",
+      title: gt`Stash changes`,
       note: "Puts your changes on a shelf and leaves the folder clean.",
-      fields: [{ key: "message", label: "Label (optional)", optional: true }],
+      fields: [{ key: "message", label: gt`Label (optional)`, optional: true }],
       confirm: "Stash",
     });
     if (answer) await repo.act("Stash", git.stashPush(answer.message ?? "", true));
@@ -250,7 +248,12 @@ export function ChangesView({
             if ((event.metaKey || event.ctrlKey) && event.key === "Enter") void commit(false);
           }}
           rows={2}
-          placeholder="Commit message (⌘↵ to commit)"
+          placeholder={gt`Commit message (⌘↵ to commit)`}
+        />
+        <CommitTypeChips
+          message={message}
+          scopes={scopesFrom(state.commits.map((commit) => commit.subject))}
+          onChange={setMessage}
         />
         <div className="flex flex-wrap items-center gap-1">
           <Button size="xs" disabled={busy || !canCommit} onClick={() => void commit(false)}>
@@ -262,18 +265,18 @@ export function ChangesView({
             disabled={busy || !canCommit}
             onClick={() => void commit(true)}
           >
-            Commit & push
+            <T>Commit & push</T>
           </Button>
-          <label className="ml-1 flex items-center gap-1 text-[11px] text-muted-foreground">
+          <label className="ml-1 flex items-center gap-1 text-2xs text-muted-foreground">
             <input type="checkbox" checked={amend} onChange={(e) => setAmend(e.target.checked)} />
-            Amend
+            <T>Amend</T>
           </label>
           <span className="ml-auto flex items-center gap-0.5">
             <Button
               size="icon-xs"
               variant="ghost"
-              aria-label="Commit by folder"
-              title="Commit by folder: one commit per feature"
+              aria-label={gt`Commit by feature`}
+              title={gt`Commit by feature: one commit per group of files`}
               disabled={busy || waiting + stagedCount === 0}
               onClick={() => setSplitOpen(true)}
             >
@@ -282,8 +285,8 @@ export function ChangesView({
             <Button
               size="icon-xs"
               variant="ghost"
-              aria-label="Stash"
-              title="Stash changes"
+              aria-label={gt`Stash`}
+              title={gt`Stash changes`}
               disabled={busy || total === 0}
               onClick={() => void stash()}
             >
@@ -292,28 +295,32 @@ export function ChangesView({
             <Button
               size="icon-xs"
               variant="ghost"
-              aria-label={tree ? "Show as list" : "Show as tree"}
-              title={tree ? "Show as list" : "Show as tree"}
+              aria-label={tree ? gt`Show as list` : gt`Show as tree`}
+              title={tree ? gt`Show as list` : gt`Show as tree`}
               onClick={() => set({ gitTree: !tree })}
             >
               {tree ? <ListIcon /> : <ListTreeIcon />}
             </Button>
           </span>
         </div>
-        <label className="flex items-center gap-1 text-[11px] text-muted-foreground">
-          <input type="checkbox" checked={fold} onChange={(e) => set({ gitMeta: e.target.checked })} />
-          Keep each .meta with its asset
+        <label className="flex items-center gap-1 text-2xs text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={fold}
+            onChange={(e) => set({ gitMeta: e.target.checked })}
+          />
+          <T>Keep each .meta with its asset</T>
         </label>
         {state.merging ? (
           <div className="ws-note">
-            A merge is in progress.
+            <T>A merge is in progress.</T>
             <Button
               size="xs"
               variant="outline"
               className="ml-2"
               onClick={() => void repo.act("Abort merge", git.mergeAbort())}
             >
-              Abort merge
+              <T>Abort merge</T>
             </Button>
           </div>
         ) : null}
@@ -322,11 +329,11 @@ export function ChangesView({
       <div className="min-h-0 flex-1 overflow-auto pb-3">
         {total === 0 ? (
           <div className="p-4 text-center text-xs text-muted-foreground">
-            Nothing to commit. The folder matches the last commit.
+            <T>Nothing to commit. The folder matches the last commit.</T>
           </div>
         ) : null}
         <Section
-          title="Merge conflicts"
+          title={gt`Merge conflicts`}
           group={groups.conflicts}
           tree={tree}
           collapsed={collapsed}
@@ -338,10 +345,16 @@ export function ChangesView({
           onDiscard={discard}
           onIgnore={ignore}
           onCommitFolder={undefined}
-          bulk={[{ label: "Stage all", icon: <PlusIcon />, run: () => void stage(groups.conflicts.entries.map((e) => e.path)) }]}
+          bulk={[
+            {
+              label: gt`Stage all`,
+              icon: <PlusIcon />,
+              run: () => void stage(groups.conflicts.entries.map((e) => e.path)),
+            },
+          ]}
         />
         <Section
-          title="Staged"
+          title={gt`Staged`}
           group={groups.staged}
           tree={tree}
           collapsed={collapsed}
@@ -353,10 +366,16 @@ export function ChangesView({
           onDiscard={discard}
           onIgnore={ignore}
           onCommitFolder={undefined}
-          bulk={[{ label: "Unstage all", icon: <MinusIcon />, run: () => void repo.act("Unstage all", git.unstageAll()) }]}
+          bulk={[
+            {
+              label: gt`Unstage all`,
+              icon: <MinusIcon />,
+              run: () => void repo.act("Unstage all", git.unstageAll()),
+            },
+          ]}
         />
         <Section
-          title="Changes"
+          title={gt`Changes`}
           group={groups.unstaged}
           tree={tree}
           collapsed={collapsed}
@@ -368,10 +387,16 @@ export function ChangesView({
           onDiscard={discard}
           onIgnore={ignore}
           onCommitFolder={(paths, name) => void commitFolder(paths, name)}
-          bulk={[{ label: "Stage all", icon: <PlusIcon />, run: () => void repo.act("Stage all", git.stageAll()) }]}
+          bulk={[
+            {
+              label: gt`Stage all`,
+              icon: <PlusIcon />,
+              run: () => void repo.act("Stage all", git.stageAll()),
+            },
+          ]}
         />
         <Section
-          title="New files"
+          title={gt`New files`}
           group={groups.untracked}
           tree={tree}
           collapsed={collapsed}
@@ -383,11 +408,17 @@ export function ChangesView({
           onDiscard={discard}
           onIgnore={ignore}
           onCommitFolder={(paths, name) => void commitFolder(paths, name)}
-          bulk={[{ label: "Stage all", icon: <PlusIcon />, run: () => void stage(groups.untracked.entries.map((e) => e.path)) }]}
+          bulk={[
+            {
+              label: gt`Stage all`,
+              icon: <PlusIcon />,
+              run: () => void stage(groups.untracked.entries.map((e) => e.path)),
+            },
+          ]}
         />
         {groups.junk.entries.length > 0 ? (
           <Section
-            title="Probably junk"
+            title={gt`Probably junk`}
             warn
             group={groups.junk}
             tree={false}
@@ -405,7 +436,7 @@ export function ChangesView({
         ) : null}
       </div>
 
-      <SplitCommit
+      <CommitByFeature
         open={splitOpen}
         onClose={() => setSplitOpen(false)}
         state={state}
@@ -417,13 +448,16 @@ export function ChangesView({
 
   async function commitFolder(paths: ReadonlyArray<string>, name: string) {
     const answer = await ask({
-      title: `Commit ${name}`,
+      title: gt`Commit ${{ name: name }}`,
       note: `Commits only what changed in this folder${fold ? " (each .meta travels with its asset)" : ""}. Everything else stays as it is.`,
-      fields: [{ key: "message", label: "Message", multiline: true }],
+      fields: [{ key: "message", label: gt`Message`, multiline: true }],
       confirm: "Commit",
     });
     if (!answer) return;
-    const specs = [`${name}/`, ...(state.changes.some((c) => c.path === `${name}.meta`) ? [`${name}.meta`] : [])];
+    const specs = [
+      `${name}/`,
+      ...(state.changes.some((c) => c.path === `${name}.meta`) ? [`${name}.meta`] : []),
+    ];
     void paths;
     await repo.act(`Commit ${name}`, git.commitOnly(answer.message!.trim(), specs));
   }
@@ -466,7 +500,8 @@ function Section({
   onCommitFolder: ((paths: ReadonlyArray<string>, name: string) => void) | undefined;
   bulk: ReadonlyArray<Bulk>;
 }) {
-  const root = useMemo(() => buildTree(group.entries, group.folderMetas), [group]);
+  const gt = useGT();
+  const root = buildTree(group.entries, group.folderMetas);
   if (group.entries.length === 0) return null;
   const key = `section:${title}`;
   const open = !collapsed.has(key);
@@ -484,19 +519,31 @@ function Section({
         <button
           type="button"
           className="ws-file-main"
-          title={entry.path}
           onClick={() =>
             onOpen(
               entry.path,
-              entry.kind === "staged" ? "staged" : entry.kind === "untracked" ? "untracked" : "unstaged",
+              entry.kind === "staged"
+                ? "staged"
+                : entry.kind === "untracked"
+                  ? "untracked"
+                  : "unstaged",
             )
           }
         >
-          <span className="ws-letter" data-l={entry.letter} title={statusLabel(entry.letter)}>
+          <span
+            className="ws-letter"
+            data-l={entry.letter}
+            role="img"
+            aria-label={statusLabel(entry.letter)}
+          >
             {entry.letter}
           </span>
           <span className="truncate">{name}</span>
-          {entry.meta ? <span className="ws-chip">+ .meta</span> : null}
+          {entry.meta ? (
+            <span className="ws-chip">
+              <T>+ .meta</T>
+            </span>
+          ) : null}
           {junk ? (
             <span className="ws-chip" data-warn="">
               <TriangleAlertIcon className="size-2.5" />
@@ -506,21 +553,25 @@ function Section({
         </button>
         <span className="ws-file-actions">
           {junk ? (
-            <IconAct label="Ignore" disabled={busy} onClick={() => void onIgnore(entry)}>
+            <IconAct label={gt`Ignore`} disabled={busy} onClick={() => void onIgnore(entry)}>
               <EyeOffIcon />
             </IconAct>
           ) : null}
           {entry.kind === "unstaged" || entry.kind === "untracked" ? (
-            <IconAct label="Discard" disabled={busy} onClick={() => void onDiscard([entry])}>
+            <IconAct label={gt`Discard`} disabled={busy} onClick={() => void onDiscard([entry])}>
               <Undo2Icon />
             </IconAct>
           ) : null}
           {entry.kind === "staged" ? (
-            <IconAct label="Unstage" disabled={busy} onClick={() => void onUnstage([entry.path])}>
+            <IconAct
+              label={gt`Unstage`}
+              disabled={busy}
+              onClick={() => void onUnstage([entry.path])}
+            >
               <MinusIcon />
             </IconAct>
           ) : (
-            <IconAct label="Stage" disabled={busy} onClick={() => void onStage([entry.path])}>
+            <IconAct label={gt`Stage`} disabled={busy} onClick={() => void onStage([entry.path])}>
               <PlusIcon />
             </IconAct>
           )}
@@ -549,30 +600,47 @@ function Section({
             <div key={folderKey}>
               <div className="ws-file ws-folder" style={{ paddingLeft: 4 + depth * 12 }}>
                 <button type="button" className="ws-file-main" onClick={() => toggle(folderKey)}>
-                  {isOpen ? <ChevronDownIcon className="size-3" /> : <ChevronRightIcon className="size-3" />}
+                  {isOpen ? (
+                    <ChevronDownIcon className="size-3" />
+                  ) : (
+                    <ChevronRightIcon className="size-3" />
+                  )}
                   <FolderIcon className="size-3 text-muted-foreground" />
                   <span className="truncate">{label}</span>
-                  {shown.meta ? <span className="ws-chip">+ .meta</span> : null}
+                  {shown.meta ? (
+                    <span className="ws-chip">
+                      <T>+ .meta</T>
+                    </span>
+                  ) : null}
                   <span className="ws-count">{inside.length}</span>
                 </button>
                 <span className="ws-file-actions">
                   {onCommitFolder ? (
                     <IconAct
-                      label="Commit this folder"
+                      label={gt`Commit this folder`}
                       disabled={busy}
-                      onClick={() => onCommitFolder(inside.map((e) => e.path), shown.path)}
+                      onClick={() =>
+                        onCommitFolder(
+                          inside.map((e) => e.path),
+                          shown.path,
+                        )
+                      }
                     >
                       <SplitIcon />
                     </IconAct>
                   ) : null}
                   {first.kind === "untracked" || first.kind === "unstaged" ? (
-                    <IconAct label="Discard folder" disabled={busy} onClick={() => void onDiscard(inside)}>
+                    <IconAct
+                      label={gt`Discard folder`}
+                      disabled={busy}
+                      onClick={() => void onDiscard(inside)}
+                    >
                       <Undo2Icon />
                     </IconAct>
                   ) : null}
                   {first.kind === "staged" ? (
                     <IconAct
-                      label="Unstage folder"
+                      label={gt`Unstage folder`}
                       disabled={busy}
                       onClick={() => void onUnstage(folderPaths(inside, shown))}
                     >
@@ -580,7 +648,7 @@ function Section({
                     </IconAct>
                   ) : (
                     <IconAct
-                      label="Stage folder"
+                      label={gt`Stage folder`}
                       disabled={busy}
                       onClick={() => void onStage(folderPaths(inside, shown))}
                     >
@@ -658,123 +726,5 @@ function IconAct({
     >
       {children}
     </Button>
-  );
-}
-
-/* ---------------------------------------------------------- commit by folder */
-
-function groupKey(path: string, depth: number, known: ReadonlySet<string>, all: ReadonlyArray<Change>) {
-  let target = path;
-  if (path.endsWith(".meta") && !known.has(path.slice(0, -5))) {
-    const folder = path.slice(0, -5);
-    if (all.some((change) => change.path.startsWith(`${folder}/`))) target = `${folder}/x`;
-    else target = path.slice(0, -5);
-  } else if (path.endsWith(".meta")) {
-    target = path.slice(0, -5);
-  }
-  const parts = target.split("/").slice(0, -1);
-  if (parts.length === 0) return { key: "(top level)", recursive: false };
-  return { key: parts.slice(0, depth).join("/"), recursive: parts.length >= depth };
-}
-
-function SplitCommit({
-  open,
-  onClose,
-  state,
-  junk,
-  repo,
-}: {
-  open: boolean;
-  onClose: () => void;
-  state: RepoState;
-  junk: ReadonlyArray<string>;
-  repo: GitRepo;
-}) {
-  const [depth, setDepth] = useState(3);
-  const [messages, setMessages] = useState<Record<string, string>>({});
-  const groups = useMemo(() => {
-    const known = new Set(state.changes.map((change) => change.path));
-    const map = new Map<string, { key: string; recursive: boolean; paths: string[] }>();
-    for (const change of state.changes) {
-      if (junk.includes(change.path)) continue;
-      const { key, recursive } = groupKey(change.path, depth, known, state.changes);
-      const slot = map.get(key) ?? { key, recursive, paths: [] };
-      slot.paths.push(change.path);
-      map.set(key, slot);
-    }
-    return [...map.values()].sort((a, b) => b.paths.length - a.paths.length);
-  }, [state.changes, depth, junk]);
-
-  const chosen = groups.filter((group) => (messages[group.key] ?? "").trim());
-
-  const run = async () => {
-    const script = chosen
-      .map((group) => {
-        const specs = group.recursive
-          ? [
-              `${group.key}/`,
-              ...(state.changes.some((c) => c.path === `${group.key}.meta`)
-                ? [`${group.key}.meta`]
-                : []),
-            ]
-          : group.paths;
-        return git.commitOnly(messages[group.key]!.trim(), specs);
-      })
-      .join("\n");
-    await repo.act(`Commit ${chosen.length} groups`, script);
-    setMessages({});
-    onClose();
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogPopup className="max-w-xl">
-        <DialogHeader>
-          <DialogTitle>Commit by folder</DialogTitle>
-        </DialogHeader>
-        <DialogPanel className="space-y-2">
-          <p className="text-sm text-muted-foreground">
-            One commit per folder. Type a message for each one you want; the rest stay uncommitted.
-          </p>
-          <div className="flex items-center gap-2 text-xs">
-            Group by the first
-            <Button size="icon-xs" variant="outline" onClick={() => setDepth((d) => Math.max(1, d - 1))}>
-              <MinusIcon />
-            </Button>
-            <b>{depth}</b>
-            <Button size="icon-xs" variant="outline" onClick={() => setDepth((d) => Math.min(6, d + 1))}>
-              <PlusIcon />
-            </Button>
-            folders of each path
-          </div>
-          <div className="max-h-80 space-y-1.5 overflow-auto">
-            {groups.map((group) => (
-              <div key={group.key} className="flex items-center gap-2">
-                <div className="w-44 shrink-0 truncate text-xs" title={group.key}>
-                  <span className="font-medium">{group.key}</span>
-                  <span className="ws-count ml-1">{group.paths.length}</span>
-                </div>
-                <input
-                  value={messages[group.key] ?? ""}
-                  onChange={(event) =>
-                    setMessages((current) => ({ ...current, [group.key]: event.target.value }))
-                  }
-                  placeholder="message"
-                  className="min-w-0 flex-1 rounded-md border border-border bg-transparent px-2 py-1 text-xs outline-none focus:border-primary"
-                />
-              </div>
-            ))}
-          </div>
-        </DialogPanel>
-        <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button disabled={chosen.length === 0 || repo.busy !== null} onClick={() => void run()}>
-            Commit {chosen.length || ""}
-          </Button>
-        </DialogFooter>
-      </DialogPopup>
-    </Dialog>
   );
 }
