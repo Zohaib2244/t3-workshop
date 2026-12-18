@@ -6,12 +6,12 @@ import {
   CircleAlertIcon,
   CloudDownloadIcon,
   GitBranchIcon,
-  Maximize2Icon,
-  Minimize2Icon,
+  EllipsisIcon,
   RefreshCwIcon,
+  TriangleAlertIcon,
   XIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { EnvironmentId } from "@t3tools/contracts";
 
@@ -21,6 +21,7 @@ import { Popover, PopoverPopup, PopoverTrigger } from "../../components/ui/popov
 import { useThreadRouteRef } from "../../hooks/useThreadRouteTarget";
 import { useProjects, useThreadShell, useThreadShells } from "../../state/entities";
 import { useEnvironments } from "../../state/environments";
+import { observeResize } from "~/lib/observeResize";
 import { useWorkshop } from "../store";
 import { AskHost, useAsk } from "./Ask";
 import { ChangesView } from "./ChangesView";
@@ -30,6 +31,7 @@ import { git } from "./gitData";
 import { GraphView } from "./GraphView";
 import { RefsView } from "./RefsView";
 import { useGitRepo, type GitRepo, type GitTarget } from "./useGitRepo";
+import { T, useGT } from "gt-react";
 
 interface Target extends GitTarget {
   readonly key: string;
@@ -49,7 +51,7 @@ function useTargets(): { targets: Target[]; current: Target | null; follow: bool
   const { environments } = useEnvironments();
   const pinned = useWorkshop((state) => state.gitTarget);
 
-  return useMemo(() => {
+  return (() => {
     const machine = new Map(environments.map((env) => [env.environmentId, env.label]));
     const targets: Target[] = [];
     const seen = new Set<string>();
@@ -93,17 +95,19 @@ function useTargets(): { targets: Target[]; current: Target | null; follow: bool
           candidate.environmentId === thread.environmentId && candidate.id === thread.projectId,
       );
       const cwd = thread.worktreePath ?? project?.workspaceRoot;
-      if (cwd) current = targets.find((target) => target.key === keyOf(thread.environmentId, cwd)) ?? null;
+      if (cwd)
+        current = targets.find((target) => target.key === keyOf(thread.environmentId, cwd)) ?? null;
     }
     current ??= targets[0] ?? null;
     return { targets, current, follow: !pinned };
-  }, [projects, shells, environments, pinned, thread]);
+  })();
 }
 
 /** The panel lives in the bottom region, which the bottom bar keeps in the main column. */
 export function GitPanel() {
   const open = useWorkshop((state) => state.gitOpen);
   const [host, setHost] = useState<HTMLElement | null>(null);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- follows the bottom region's DOM node as it mounts and unmounts.
   useEffect(() => {
     const read = () => setHost(document.getElementById("ws-bottom"));
     read();
@@ -116,7 +120,7 @@ export function GitPanel() {
 }
 
 function GitPanelOpen() {
-  const set = useWorkshop((state) => state.set);
+  const gt = useGT();
   const { targets, current, follow } = useTargets();
   const repo = useGitRepo(current);
   const [tab, setTab] = useState<"changes" | "graph" | "refs">("changes");
@@ -125,42 +129,46 @@ function GitPanelOpen() {
   // Three columns need room; a portrait window gets the tabbed layout instead.
   const [box, setBox] = useState<HTMLElement | null>(null);
   const [wide, setWide] = useState(false);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- watches the panel's width in the DOM to pick the layout.
   useEffect(() => {
     if (!box) return;
     const read = () => setWide(box.clientWidth >= 980);
     read();
-    const observer = new ResizeObserver(read);
-    observer.observe(box);
-    return () => observer.disconnect();
+    return observeResize(box, read);
   }, [box]);
 
-  useEffect(() => {
+  const [seenKey, setSeenKey] = useState(current?.key);
+  if (seenKey !== current?.key) {
+    setSeenKey(current?.key);
     setSelected(null);
     setDiff(null);
-  }, [current?.key]);
+  }
 
   return (
     <AskHost>
-      <aside ref={setBox} className="ws-git" data-wide={wide ? "" : undefined} aria-label="Git">
-        <Header
-          repo={repo}
-          targets={targets}
-          current={current}
-          follow={follow}
-          onClose={() => set({ gitOpen: false })}
-        />
+      <aside ref={setBox} className="ws-git" data-wide={wide ? "" : undefined} aria-label={gt`Git`}>
+        <Header repo={repo} targets={targets} current={current} follow={follow} />
         {repo.error ? (
           <div className="ws-note m-2">
             <CircleAlertIcon className="size-3.5" /> {repo.error}
-            <Button size="xs" variant="outline" className="ml-auto" onClick={() => void repo.reload()}>
-              Try again
+            <Button
+              size="xs"
+              variant="outline"
+              className="ml-auto"
+              onClick={() => void repo.reload()}
+            >
+              <T>Try again</T>
             </Button>
           </div>
         ) : null}
         {!current ? (
-          <Empty>Add a project to see its git history here.</Empty>
+          <Empty>
+            <T>Add a project to see its git history here.</T>
+          </Empty>
         ) : repo.loading && !repo.state ? (
-          <Empty>Reading the repository…</Empty>
+          <Empty>
+            <T>Reading the repository…</T>
+          </Empty>
         ) : repo.notRepo ? (
           <NotRepo repo={repo} />
         ) : repo.state ? (
@@ -182,16 +190,26 @@ function GitPanelOpen() {
 }
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <div className="grid flex-1 place-items-center p-6 text-sm text-muted-foreground">{children}</div>;
+  return (
+    <div className="grid flex-1 place-items-center p-6 text-sm text-muted-foreground">
+      {children}
+    </div>
+  );
 }
 
 function NotRepo({ repo }: { repo: GitRepo }) {
   return (
     <Empty>
       <div className="space-y-2 text-center">
-        <p>This folder isn't a git repository yet.</p>
-        <Button size="sm" disabled={repo.busy !== null} onClick={() => void repo.act("Start repository", "git init")}>
-          Start one here
+        <p>
+          <T>This folder isn't a git repository yet.</T>
+        </p>
+        <Button
+          size="sm"
+          disabled={repo.busy !== null}
+          onClick={() => void repo.act("Start repository", "git init")}
+        >
+          <T>Start one here</T>
         </Button>
       </div>
     </Empty>
@@ -203,15 +221,13 @@ function Header({
   targets,
   current,
   follow,
-  onClose,
 }: {
   repo: GitRepo;
   targets: Target[];
   current: Target | null;
   follow: boolean;
-  onClose: () => void;
 }) {
-  const wide = useWorkshop((state) => state.bottomMax);
+  const gt = useGT();
   const set = useWorkshop((state) => state.set);
   const ask = useAsk();
   const state = repo.state;
@@ -221,7 +237,7 @@ function Header({
   const forcePush = async () => {
     if (!state) return;
     const answer = await ask({
-      title: "Force push?",
+      title: gt`Force push?`,
       note: "Overwrites the branch on the server with yours. It refuses if someone else pushed in between (force with lease).",
       confirm: "Force push",
       danger: true,
@@ -234,11 +250,9 @@ function Header({
       <Popover open={pickOpen} onOpenChange={setPickOpen}>
         <PopoverTrigger
           render={
-            <button type="button" className="ws-pick" aria-label="Choose project">
+            <button type="button" className="ws-pick" aria-label={gt`Choose project`}>
               {current ? <ProjectFavicon project={current.project} className="size-4" /> : null}
-              <span className="truncate" title={current?.sub}>
-                {current?.label ?? "No project"}
-              </span>
+              <span className="truncate">{current?.label ?? gt`No project`}</span>
             </button>
           }
         />
@@ -253,7 +267,7 @@ function Header({
                 setPickOpen(false);
               }}
             >
-              Follow the open thread
+              <T>Follow the open thread</T>
               {follow ? <CheckIcon className="size-3" /> : null}
             </button>
             {targets.map((target) => (
@@ -278,46 +292,77 @@ function Header({
 
       {state ? <BranchPicker repo={repo} /> : null}
 
-      <span className="ml-auto flex items-center gap-0.5">
+      <span className="ws-git-sync">
         {state ? (
           <>
-            <Button size="xs" variant="ghost" disabled={busy} title="Fetch from every remote" onClick={() => void repo.act("Fetch", git.fetch())}>
+            <button
+              type="button"
+              className="ws-sync"
+              disabled={busy}
+              onClick={() => void repo.act("Fetch", git.fetch())}
+            >
               <CloudDownloadIcon />
-              Fetch
-            </Button>
-            <Button size="xs" variant="ghost" disabled={busy} title="Pull" onClick={() => void repo.act("Pull", git.pull())}>
+              <T>Fetch</T>
+            </button>
+            <button
+              type="button"
+              className="ws-sync"
+              disabled={busy}
+              onClick={() => void repo.act("Pull", git.pull())}
+            >
               <ArrowDownIcon />
-              {state.behind || ""}
-            </Button>
-            <Button size="xs" variant="ghost" disabled={busy} title="Push" onClick={() => void repo.act("Push", git.push(state, false))}>
+              <T>Pull</T>
+              {state.behind ? <b>{state.behind}</b> : null}
+            </button>
+            <button
+              type="button"
+              className="ws-sync"
+              data-hot={state.ahead ? "" : undefined}
+              disabled={busy}
+              onClick={() => void repo.act("Push", git.push(state, false))}
+            >
               <ArrowUpIcon />
-              {state.ahead || ""}
-            </Button>
-            <Button size="xs" variant="ghost-destructive" disabled={busy} title="Force push (asks first)" onClick={() => void forcePush()}>
-              !
-            </Button>
+              <T>Push</T>
+              {state.ahead ? <b>{state.ahead}</b> : null}
+            </button>
+            <Popover>
+              <PopoverTrigger
+                render={
+                  <button type="button" className="ws-sync ws-sync-icon" aria-label={gt`More`}>
+                    <EllipsisIcon />
+                  </button>
+                }
+              />
+              <PopoverPopup side="bottom" align="end" className="w-48">
+                <button
+                  type="button"
+                  className="ws-opt"
+                  disabled={busy}
+                  onClick={() => void forcePush()}
+                >
+                  <TriangleAlertIcon className="size-3.5 text-destructive" />
+                  <T>Force push</T>
+                </button>
+              </PopoverPopup>
+            </Popover>
           </>
         ) : null}
-        <Button size="icon-xs" variant="ghost" aria-label="Refresh" disabled={busy} onClick={() => void repo.reload()}>
-          <RefreshCwIcon className={busy ? "animate-spin" : undefined} />
-        </Button>
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          aria-label={wide ? "Restore panel size" : "Make the panel nearly full height"}
-          onClick={() => set({ bottomMax: !wide })}
+        <button
+          type="button"
+          className="ws-sync ws-sync-icon"
+          aria-label={gt`Refresh`}
+          disabled={busy}
+          onClick={() => void repo.reload()}
         >
-          {wide ? <Minimize2Icon /> : <Maximize2Icon />}
-        </Button>
-        <Button size="icon-xs" variant="ghost" aria-label="Close Git" onClick={onClose}>
-          <XIcon />
-        </Button>
+          <RefreshCwIcon className={busy ? "animate-spin" : undefined} />
+        </button>
       </span>
     </header>
   );
 }
 
 function BranchPicker({ repo }: { repo: GitRepo }) {
+  const gt = useGT();
   const state = repo.state!;
   const [filter, setFilter] = useState("");
   const [open, setOpen] = useState(false);
@@ -329,9 +374,11 @@ function BranchPicker({ repo }: { repo: GitRepo }) {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
-          <button type="button" className="ws-pick" aria-label="Switch branch">
+          <button type="button" className="ws-pick" aria-label={gt`Switch branch`}>
             <GitBranchIcon className="size-3.5" />
-            <span className="truncate font-semibold">{state.detached ? `(${state.head.slice(0, 7)})` : state.branch}</span>
+            <span className="truncate font-semibold">
+              {state.detached ? `(${state.head.slice(0, 7)})` : state.branch}
+            </span>
             {state.ahead || state.behind ? (
               <span className="ws-chip">
                 {state.ahead ? `↑${state.ahead}` : ""}
@@ -346,7 +393,7 @@ function BranchPicker({ repo }: { repo: GitRepo }) {
           autoFocus
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
-          placeholder="Find a branch"
+          placeholder={gt`Find a branch`}
           className="mb-1 w-full rounded-md border border-border bg-transparent px-2 py-1 text-xs outline-none focus:border-primary"
         />
         <div className="max-h-64 overflow-auto">
@@ -361,7 +408,9 @@ function BranchPicker({ repo }: { repo: GitRepo }) {
                 setOpen(false);
                 void repo.act(
                   "Switch branch",
-                  git.checkout(branch.remote ? branch.name.split("/").slice(1).join("/") : branch.name),
+                  git.checkout(
+                    branch.remote ? branch.name.split("/").slice(1).join("/") : branch.name,
+                  ),
                 );
               }}
             >
@@ -376,15 +425,15 @@ function BranchPicker({ repo }: { repo: GitRepo }) {
           onClick={async () => {
             setOpen(false);
             const answer = await ask({
-              title: "New branch",
+              title: gt`New branch`,
               note: `Starts from ${state.branch} and switches to it.`,
-              fields: [{ key: "name", label: "Branch name", placeholder: "feature/…" }],
+              fields: [{ key: "name", label: gt`Branch name`, placeholder: "feature/…" }],
               confirm: "Create and switch",
             });
             if (answer) await repo.act("New branch", git.checkoutNew(answer.name!.trim(), "HEAD"));
           }}
         >
-          + New branch…
+          <T>+ New branch…</T>
         </button>
       </PopoverPopup>
     </Popover>
@@ -448,7 +497,7 @@ function Body({
           {detail ? (
             <>
               <button type="button" className="ws-back" onClick={() => setSelected("working")}>
-                <ArrowLeftIcon className="size-3" /> Back to changes
+                <ArrowLeftIcon className="size-3" /> <T>Back to changes</T>
               </button>
               {detail}
             </>
@@ -490,7 +539,7 @@ function Body({
           selected && selected !== "working" ? (
             <>
               <button type="button" className="ws-back" onClick={() => setSelected(null)}>
-                <ArrowLeftIcon className="size-3" /> Back to the graph
+                <ArrowLeftIcon className="size-3" /> <T>Back to the graph</T>
               </button>
               {detail}
             </>
@@ -517,8 +566,10 @@ function DiffPane({
 }) {
   const [text, setText] = useState<string | null>(null);
   const { read } = repo;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- loads the diff text through the hidden terminal and drops a stale answer.
   useEffect(() => {
     let cancelled = false;
+    // oxlint-disable-next-line react/set-state-in-effect -- clears the old text before the new diff loads.
     setText(null);
     void read(diff.script).then((result) => {
       if (!cancelled) setText(result.out);
@@ -534,13 +585,20 @@ function DiffPane({
         <span className="truncate">{diff.title}</span>
       </button>
       <div className="min-h-0 flex-1 overflow-auto">
-        {text === null ? <div className="p-3 text-xs text-muted-foreground">Loading…</div> : <DiffView text={text} />}
+        {text === null ? (
+          <div className="p-3 text-xs text-muted-foreground">
+            <T>Loading…</T>
+          </div>
+        ) : (
+          <DiffView text={text} />
+        )}
       </div>
     </div>
   );
 }
 
 function LogBar({ repo }: { repo: GitRepo }) {
+  const gt = useGT();
   const { log } = repo;
   if (!log && !repo.busy) return null;
   return (
@@ -554,7 +612,12 @@ function LogBar({ repo }: { repo: GitRepo }) {
           <>
             {log.ok ? <CheckIcon className="size-3" /> : <CircleAlertIcon className="size-3" />}
             {log.title} {log.ok ? "done" : "failed"}
-            <button type="button" className="ml-auto" aria-label="Dismiss" onClick={repo.clearLog}>
+            <button
+              type="button"
+              className="ml-auto"
+              aria-label={gt`Dismiss`}
+              onClick={repo.clearLog}
+            >
               <XIcon className="size-3" />
             </button>
           </>

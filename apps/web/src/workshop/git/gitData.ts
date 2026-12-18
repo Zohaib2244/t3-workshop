@@ -1,7 +1,5 @@
 import { shellQuote } from "./gitExec";
 
-/* ------------------------------------------------------------------ types */
-
 export interface Commit {
   readonly hash: string;
   readonly parents: ReadonlyArray<string>;
@@ -65,8 +63,6 @@ export interface RepoState {
   readonly merging: boolean;
 }
 
-/* ---------------------------------------------------------------- scripts */
-
 export function loadScript(limit: number): string {
   return `
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { printf '\\n@@NOREPO\\n'; exit 0; }
@@ -80,8 +76,6 @@ printf '\\n@@REMOTES\\n'; git remote
 printf '\\n@@MERGE\\n'; [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] && echo yes || echo no
 `;
 }
-
-/* ---------------------------------------------------------------- parsing */
 
 function sections(out: string): Map<string, string> {
   const result = new Map<string, string>();
@@ -195,7 +189,13 @@ export function parseRepo(out: string): RepoState | null {
         conflict: true,
       });
     } else if (entry.startsWith("? ")) {
-      changes.push({ path: entry.slice(2), index: ".", tree: "?", untracked: true, conflict: false });
+      changes.push({
+        path: entry.slice(2),
+        index: ".",
+        tree: "?",
+        untracked: true,
+        conflict: false,
+      });
     }
   }
 
@@ -212,7 +212,9 @@ export function parseRepo(out: string): RepoState | null {
       email: email ?? "",
       time: Number(time) || 0,
       refs: parseRefLabels(decorations ?? "").map((ref) =>
-        ref.kind === "remote" && localNames.has(ref.name) ? { kind: "branch", name: ref.name } : ref,
+        ref.kind === "remote" && localNames.has(ref.name)
+          ? { kind: "branch", name: ref.name }
+          : ref,
       ),
       subject: subject ?? "",
     });
@@ -241,8 +243,6 @@ export function parseRepo(out: string): RepoState | null {
     merging: (parts.get("MERGE") ?? "").trim() === "yes",
   };
 }
-
-/* ------------------------------------------------------------------ graph */
 
 export const GRAPH_COLORS = [
   "#e8a33d",
@@ -340,8 +340,6 @@ export function layoutGraph(commits: ReadonlyArray<Commit>): GraphLayout {
   return { rows, width };
 }
 
-/* ------------------------------------------------------------ Unity helpers */
-
 const JUNK: ReadonlyArray<[RegExp, string]> = [
   [/(^|\/)dump_syms[^/]*$/i, "a crash-symbol dump"],
   [/(^|\/)\.DS_Store$/, "a macOS folder file"],
@@ -379,8 +377,6 @@ export function withMetaPairs(
   return [...result];
 }
 
-/* ---------------------------------------------------------------- commands */
-
 const q = shellQuote;
 
 function b64(text: string): string {
@@ -398,7 +394,8 @@ export const git = {
   unstageAll: () => "git reset -q",
   discardTracked: (paths: ReadonlyArray<string>) =>
     `git checkout HEAD -- ${paths.map(q).join(" ")}`,
-  discardUntracked: (paths: ReadonlyArray<string>) => `git clean -f -d -q -- ${paths.map(q).join(" ")}`,
+  discardUntracked: (paths: ReadonlyArray<string>) =>
+    `git clean -f -d -q -- ${paths.map(q).join(" ")}`,
   commit: (message: string, amend: boolean) =>
     `msg=$(printf %s ${q(b64(message))} | base64 -d)\ngit commit ${amend ? "--amend " : ""}-m "$msg"`,
   /** Commits just these paths; anything else already staged stays staged. */
@@ -413,8 +410,7 @@ export const git = {
   checkout: (ref: string) => `git checkout ${q(ref)}`,
   checkoutNew: (name: string, from: string) => `git checkout -b ${q(name)} ${q(from)}`,
   deleteBranch: (name: string, force: boolean) => `git branch ${force ? "-D" : "-d"} ${q(name)}`,
-  deleteRemoteBranch: (remote: string, name: string) =>
-    `git push ${q(remote)} --delete ${q(name)}`,
+  deleteRemoteBranch: (remote: string, name: string) => `git push ${q(remote)} --delete ${q(name)}`,
   merge: (ref: string) => `git merge --no-edit ${q(ref)}`,
   mergeAbort: () => "git merge --abort",
   cherryPick: (hash: string) => `git cherry-pick ${q(hash)}`,
@@ -427,7 +423,8 @@ export const git = {
   deleteTag: (name: string) => `git tag -d ${q(name)}`,
   pushTag: (remote: string, name: string) => `git push ${q(remote)} ${q(`refs/tags/${name}`)}`,
   pushAllTags: (remote: string) => `git push ${q(remote)} --tags`,
-  deleteRemoteTag: (remote: string, name: string) => `git push ${q(remote)} :${q(`refs/tags/${name}`)}`,
+  deleteRemoteTag: (remote: string, name: string) =>
+    `git push ${q(remote)} :${q(`refs/tags/${name}`)}`,
   stashPush: (message: string, untracked: boolean) =>
     `git stash push ${untracked ? "-u " : ""}${message.trim() ? `-m ${q(message.trim())}` : ""}`,
   stashPop: (name: string) => `git stash pop ${q(name)}`,

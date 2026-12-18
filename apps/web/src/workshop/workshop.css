@@ -401,7 +401,7 @@
   display: grid;
   flex: 1;
   min-height: 0;
-  grid-template-columns: 220px minmax(0, 1fr) 420px;
+  grid-template-columns: clamp(180px, 19%, 230px) minmax(0, 1fr) clamp(300px, 38%, 420px);
 }
 .ws-col {
   display: flex;
@@ -3236,3 +3236,212 @@ body.ws-resizing .ws-bottom,
     opacity: 0;
   }
 }
+.ws-git-head {
+  min-height: 44px;
+  padding: 6px 10px;
+  gap: 6px;
+}
+.ws-git-sync {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.ws-sync {
+  display: inline-flex;
+  height: 26px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.ws-sync svg {
+  width: 13px;
+  height: 13px;
+}
+.ws-sync:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--foreground);
+}
+.ws-sync:disabled {
+  opacity: 0.5;
+}
+.ws-sync b {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 14%, transparent);
+  font-size: 10px;
+  line-height: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.ws-sync[data-hot] {
+  color: var(--primary);
+}
+.ws-sync[data-hot] b {
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+}
+.ws-sync-icon {
+  width: 26px;
+  justify-content: center;
+  padding: 0;
+}
+/* One tab style: a segmented control, never stretched across the panel. */
+.ws-tabs {
+  gap: 2px;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  margin: 8px 10px;
+  padding: 3px;
+  border: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+.ws-tabs button {
+  flex: none;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 7px;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.ws-tabs button[aria-selected="true"] {
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
+  color: var(--primary);
+}
+/* Section heads and their rows share one left edge and one icon slot. */
+.ws-section-head {
+  padding: 5px 10px;
+}
+.ws-file-main {
+  padding-left: 10px;
+}
+.ws-file-main > svg:first-child {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  padding: 1px;
+}
+.ws-file-main > .ws-chip:last-child {
+  margin-left: auto;
+}
+/* A commit row: message first, then its labels, then who / when / hash in fixed columns. */
+.ws-col-graph {
+  container: graph / inline-size;
+}
+.ws-commit-subject {
+  font-size: 12px;
+}
+.ws-subject {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+}
+.ws-ct {
+  flex: none;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ct, var(--muted-foreground)) 18%, transparent);
+  color: var(--ct, var(--muted-foreground));
+  font:
+    700 10.5px/16px ui-monospace,
+    monospace;
+}
+.ws-cs {
+  flex: none;
+  color: var(--muted-foreground);
+}
+.ws-ct[data-type="feat"] {
+  --ct: #4ade80;
+}
+.ws-ct[data-type="fix"] {
+  --ct: #f87171;
+}
+.ws-ct[data-type="chore"] {
+  --ct: #94a3b8;
+}
+.ws-ct[data-type="tune"] {
+  --ct: #fbbf24;
+}
+.ws-ct[data-type="refactor"] {
+  --ct: #a78bfa;
+}
+.ws-ct[data-type="docs"] {
+  --ct: #38bdf8;
+}
+.ws-ct[data-type="art"],
+.ws-ct[data-type="design"] {
+  --ct: #f472b6;
+}
+.ws-ct[data-type="perf"] {
+  --ct: #2dd4bf;
+}
+.ws-ct[data-type="test"] {
+  --ct: #fb923c;
+}
+.ws-commit-refs {
+  display: flex;
+  min-width: 0;
+  max-width: 40%;
+  flex: none;
+  gap: 4px;
+  overflow: hidden;
+}
+.ws-commit-refs .ws-ref {
+  min-width: 0;
+  max-width: 9rem;
+}
+.ws-commit-meta {
+  gap: 0;
+}
+.ws-cm-author {
+  width: 6.5rem;
+  max-width: none !important;
+  padding-right: 8px;
+}
+.ws-cm-time {
+  width: 2.6rem;
+  text-align: right;
+}
+.ws-cm-hash {
+  width: 4.6rem;
+  text-align: right;
+}
+@container graph (max-width: 560px) {
+  .ws-cm-author {
+    display: none;
+  }
+}
+@container graph (max-width: 420px) {
+  .ws-cm-hash,
+  .ws-commit-refs {
+    display: none;
+  }
+}
+/* Wide mode: the tab strip is gone, so the commit box and graph lines sit at the same inset. */
+.ws-commitbox {
+  padding: 10px;
+}
+/* Many branches make many lanes; the lane area stops growing and the message keeps its room. */
+.ws-commit > svg {
+  max-width: 7.5rem;
+  flex: none;
+  overflow: hidden;
+}
+.ws-commit-subject {
+  flex: 1 1 0;
+  overflow: hidden;
+}
+.ws-commit-subject .ws-subject {
+  width: 100%;
+}
+
+/* ===== Round 22: commit by feature ===== */

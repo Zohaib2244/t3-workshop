@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
-
+import { createContext, useContext, useRef, useState, type ReactNode } from "react";
+import { T } from "gt-react";
 import { Button } from "../../components/ui/button";
 import {
   Dialog,
@@ -42,14 +42,16 @@ export function AskHost({ children }: { children: ReactNode }) {
   const [values, setValues] = useState<Record<string, string>>({});
   const resolver = useRef<((value: Record<string, string> | null) => void) | null>(null);
 
-  const ask = useCallback<Ask>((next) => {
+  const ask: Ask = (next) => {
     resolver.current?.(null);
-    setValues(Object.fromEntries((next.fields ?? []).map((field) => [field.key, field.initial ?? ""])));
+    setValues(
+      Object.fromEntries((next.fields ?? []).map((field) => [field.key, field.initial ?? ""])),
+    );
     setSpec(next);
     return new Promise((resolve) => {
       resolver.current = resolve;
     });
-  }, []);
+  };
 
   const close = (value: Record<string, string> | null) => {
     resolver.current?.(value);
@@ -76,44 +78,52 @@ export function AskHost({ children }: { children: ReactNode }) {
               <DialogHeader>
                 <DialogTitle>{spec.title}</DialogTitle>
               </DialogHeader>
-              <DialogPanel className="space-y-3">
-                {spec.note ? <p className="text-sm text-muted-foreground">{spec.note}</p> : null}
-                {(spec.fields ?? []).map((field, index) => {
-                  const common = {
-                    value: values[field.key] ?? "",
-                    placeholder: field.placeholder,
-                    autoFocus: index === 0,
-                    className:
-                      "w-full rounded-md border border-border bg-transparent px-2.5 py-1.5 text-sm outline-none focus:border-primary",
-                  };
-                  return (
-                    <label key={field.key} className="block text-xs font-medium">
-                      {field.label}
-                      <div className="mt-1">
-                        {field.multiline ? (
-                          <textarea
-                            {...common}
-                            rows={4}
-                            onChange={(event) =>
-                              setValues((current) => ({ ...current, [field.key]: event.target.value }))
-                            }
-                          />
-                        ) : (
-                          <input
-                            {...common}
-                            onChange={(event) =>
-                              setValues((current) => ({ ...current, [field.key]: event.target.value }))
-                            }
-                          />
-                        )}
-                      </div>
-                    </label>
-                  );
-                })}
+              <DialogPanel>
+                <div className="flex flex-col gap-3">
+                  {spec.note ? <p className="text-sm text-muted-foreground">{spec.note}</p> : null}
+                  {(spec.fields ?? []).map((field, index) => {
+                    const common = {
+                      value: values[field.key] ?? "",
+                      placeholder: field.placeholder,
+                      autoFocus: index === 0,
+                      className:
+                        "w-full rounded-md border border-border bg-transparent px-2.5 py-1.5 text-sm outline-none focus:border-primary",
+                    };
+                    return (
+                      <label key={field.key} className="block text-xs font-medium">
+                        {field.label}
+                        <div className="mt-1">
+                          {field.multiline ? (
+                            <textarea
+                              {...common}
+                              rows={4}
+                              onChange={(event) =>
+                                setValues((current) => ({
+                                  ...current,
+                                  [field.key]: event.target.value,
+                                }))
+                              }
+                            />
+                          ) : (
+                            <input
+                              {...common}
+                              onChange={(event) =>
+                                setValues((current) => ({
+                                  ...current,
+                                  [field.key]: event.target.value,
+                                }))
+                              }
+                            />
+                          )}
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
               </DialogPanel>
               <DialogFooter>
                 <Button type="button" variant="ghost" onClick={() => close(null)}>
-                  Cancel
+                  <T>Cancel</T>
                 </Button>
                 <Button
                   type="submit"

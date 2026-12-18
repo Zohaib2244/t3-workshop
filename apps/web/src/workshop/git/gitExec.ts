@@ -186,9 +186,7 @@ export class GitRunner {
       // A leftover half-typed line or open quote from an earlier visit would swallow what follows.
       await this.write("\u0003");
       await this.typeLine("true");
-      await this.typeLine(
-        `printf %s ${shellQuote(toBase64(RUNNER))} | base64 -d > ${RUNNER_PATH}`,
-      );
+      await this.typeLine(`printf %s ${shellQuote(toBase64(RUNNER))} | base64 -d > ${RUNNER_PATH}`);
     })().catch((error: unknown) => {
       this.ready = null;
       throw error;

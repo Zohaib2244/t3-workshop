@@ -1,8 +1,9 @@
-import { useMemo } from "react";
+import { CommitSubject } from "./CommitSubject";
 import { TagIcon } from "lucide-react";
 
 import { Button } from "../../components/ui/button";
 import { GRAPH_COLORS, layoutGraph, type GraphRow, type RepoState } from "./gitData";
+import { T, useGT } from "gt-react";
 
 const LANE = 14;
 const PAD = 10;
@@ -43,27 +44,27 @@ function Lanes({
   const color = GRAPH_COLORS[row.color]!;
   return (
     <svg width={width} height={height} className="shrink-0" aria-hidden>
-      {row.through.map((line, index) => (
+      {row.through.map((line) => (
         <path
-          key={`t${index}`}
+          key={`t${line.col}`}
           d={`M${x(line.col)} 0V${height}`}
           stroke={GRAPH_COLORS[line.color]}
           strokeWidth={2}
           fill="none"
         />
       ))}
-      {row.ins.map((line, index) => (
+      {row.ins.map((line) => (
         <path
-          key={`i${index}`}
+          key={`i${line.col}`}
           d={curve(x(line.col), 0, x(row.col), mid)}
           stroke={GRAPH_COLORS[line.color]}
           strokeWidth={2}
           fill="none"
         />
       ))}
-      {row.outs.map((line, index) => (
+      {row.outs.map((line) => (
         <path
-          key={`o${index}`}
+          key={`o${line.col}`}
           d={curve(x(row.col), mid, x(line.col), height)}
           stroke={GRAPH_COLORS[line.color]}
           strokeWidth={2}
@@ -100,13 +101,14 @@ export function GraphView({
   onLoadMore: () => void;
   uncommitted: number;
 }) {
-  const layout = useMemo(() => layoutGraph(repo.commits), [repo.commits]);
+  const gt = useGT();
+  const layout = layoutGraph(repo.commits);
   const width = PAD * 2 + Math.max(1, layout.width) * LANE - LANE;
   const headRow = layout.rows.find((row) => row.commit.hash === repo.head);
   const headCol = headRow?.col ?? 0;
 
   return (
-    <div className="min-h-0 flex-1 overflow-auto" role="listbox" aria-label="Commits">
+    <div className="min-h-0 flex-1 overflow-auto" role="listbox" aria-label={gt`Commits`}>
       {uncommitted > 0 ? (
         <button
           type="button"
@@ -133,7 +135,7 @@ export function GraphView({
             />
           </svg>
           <span className="ws-commit-subject font-semibold text-primary">
-            Uncommitted changes ({uncommitted})
+            {gt`Uncommitted changes (${{ uncommitted }})`}
           </span>
         </button>
       ) : null}
@@ -150,25 +152,24 @@ export function GraphView({
             style={{ height: rowHeight }}
             onClick={() => onSelect(commit.hash)}
           >
-            <Lanes
-              row={row}
-              height={rowHeight}
-              width={width}
-              isHead={commit.hash === repo.head}
-            />
+            <Lanes row={row} height={rowHeight} width={width} isHead={commit.hash === repo.head} />
             <span className="ws-commit-subject">
-              {commit.refs.map((ref) => (
-                <span key={`${ref.kind}:${ref.name}`} className="ws-ref" data-kind={ref.kind}>
-                  {ref.kind === "tag" ? <TagIcon className="size-2.5" /> : null}
-                  {ref.name}
-                </span>
-              ))}
-              <span className="truncate">{commit.subject}</span>
+              <CommitSubject subject={commit.subject} />
             </span>
+            {commit.refs.length > 0 ? (
+              <span className="ws-commit-refs">
+                {commit.refs.map((ref) => (
+                  <span key={`${ref.kind}:${ref.name}`} className="ws-ref" data-kind={ref.kind}>
+                    {ref.kind === "tag" ? <TagIcon className="size-2.5" /> : null}
+                    <span className="truncate">{ref.name}</span>
+                  </span>
+                ))}
+              </span>
+            ) : null}
             <span className="ws-commit-meta">
-              <span className="truncate">{commit.author}</span>
-              <span className="tabular-nums">{relativeTime(commit.time)}</span>
-              <span className="font-mono">{commit.hash.slice(0, 7)}</span>
+              <span className="ws-cm-author truncate">{commit.author}</span>
+              <span className="ws-cm-time tabular-nums">{relativeTime(commit.time)}</span>
+              <span className="ws-cm-hash font-mono">{commit.hash.slice(0, 7)}</span>
             </span>
           </button>
         );
@@ -176,7 +177,7 @@ export function GraphView({
       {canLoadMore ? (
         <div className="p-2 text-center">
           <Button size="xs" variant="outline" onClick={onLoadMore}>
-            Load older commits
+            <T>Load older commits</T>
           </Button>
         </div>
       ) : null}
